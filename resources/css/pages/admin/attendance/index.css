@@ -88,7 +88,16 @@
     }
 }
 
-.att .att-student {display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px}
+.att .att-student {
+    display:grid;grid-template-columns:minmax(0,8rem) max-content;
+    align-items:center;gap:6px 12px;
+}
+@media(min-width:901px) {
+    .att .att-records table:not(:has(td[colspan])) :is(th,td):nth-child(2) {min-width:290px}
+}
+@media(max-width:460px) {
+    .att .att-student {grid-template-columns:minmax(0,1fr);justify-items:start}
+}
 .att .att-student > div {min-width:0;overflow-wrap:anywhere}
 .att .att-filter-link svg {width:14px;height:14px}
 .att .att-filter-link {

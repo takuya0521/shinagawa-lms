@@ -243,12 +243,12 @@
                                         </div>
                                         <a class="att-filter-link"
                                            title="{{ $selectedStudentId ? '生徒の絞り込みを解除' : 'この生徒で絞り込む' }}"
-                                           aria-label="{{ $selectedStudentId ? '生徒の絞り込みを解除' : $attendanceRecord->student->student_name.'で絞り込む' }}"
+                                           aria-label="{{ $selectedStudentId ? '生徒の絞り込みを解除' : 'この生徒で絞り込む（'.$attendanceRecord->student->student_name.'）' }}"
                                            href="{{ route('admin.attendance.index', [...$filters, ...$dates, 'student_id'=>$selectedStudentId ? null : $attendanceRecord->student_id]) }}">
                                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
                                                 <path d="{{ $selectedStudentId ? 'M6 6L18 18M6 18L18 6' : 'M3 4H21L14 12V19L10 21V12Z' }}"/>
                                             </svg>
-                                            {{ $selectedStudentId ? '解除' : '絞り込む' }}
+                                            {{ $selectedStudentId ? '生徒の絞り込みを解除' : 'この生徒で絞り込む' }}
                                         </a>
                                     </div>
                                 </td>
