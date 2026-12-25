@@ -1,3 +1,4 @@
+const studentView = document.body.classList.contains('lms-role-student');
 const panel = document.querySelector('#panel');
 const content = document.querySelector('#panel-body');
 const rows = [...document.querySelectorAll('#list .row')];
@@ -46,11 +47,18 @@ function search(term = '') {
         for (const row of rows) {
             if (/^\d+時限$/.test(field.value) ? field.value !== row.dataset.period + '時限'
                 : !normalize(row.textContent).includes(normalize(field.value))) continue;
-            const hit = document.createElement(row.href ? 'button' : 'p');
+            const hit = document.createElement(studentView || row.href ? 'button' : 'p');
             hit.className = 'news';
             hit.textContent = Array.from(row.querySelectorAll('span:not(.mobile-name), small:not(.mobile-name)'))
                 .map(el => el.firstChild?.textContent.trim()).filter(Boolean).join('　');
-            if (row.href) hit.onclick = () => attendance(row.href);
+            if (studentView) {
+                hit.onclick = () => {
+                    panel.close();
+                    filter(row.dataset.state);
+                    row.focus();
+                    row.scrollIntoView({block:'center'});
+                };
+            } else if (row.href) hit.onclick = () => attendance(row.href);
             hits.append(hit);
         }
         if (!hits.childElementCount) hits.textContent = '該当する授業はありません。';
@@ -131,7 +139,7 @@ async function attendance(url) {
 }
 try {
     const saved = sessionStorage.getItem('day-saved');
-    if (saved) {
+    if (saved && document.querySelector('#saved')) {
         sessionStorage.removeItem('day-saved');
         const message = document.querySelector('#saved');
         message.hidden = false;

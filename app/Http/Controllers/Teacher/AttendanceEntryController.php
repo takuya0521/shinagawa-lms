@@ -89,7 +89,8 @@ final class AttendanceEntryController extends Controller
                 ->keyBy('student_id');
         }
 
-        return view('teacher.attendance.edit', [
+        $panel = $request->header('X-LMS-Panel') === 'attendance';
+        return view($panel ? 'dashboard._attendance' : 'teacher.attendance.edit', [
             'timetableSlots' => $timetableSlots,
             'selectedSlot' => $selectedSlot,
             'lessonDate' => $lessonDate,
@@ -114,7 +115,7 @@ final class AttendanceEntryController extends Controller
         LessonSession $lessonSession,
         TeacherContextService $teacherContextService,
         SaveAttendanceBulkAction $saveAttendanceBulkAction,
-    ): RedirectResponse {
+    ): RedirectResponse|\Illuminate\Http\JsonResponse {
         $user = $request->user();
         abort_unless($user instanceof User, 403);
 
@@ -130,6 +131,10 @@ final class AttendanceEntryController extends Controller
             $user,
             false,
         );
+
+        if ($request->header('X-LMS-Panel') === 'attendance' && $request->expectsJson()) {
+            return response()->json(['saved' => $result->savedCount]);
+        }
 
         return redirect()
             ->route('teacher.attendance.edit', [

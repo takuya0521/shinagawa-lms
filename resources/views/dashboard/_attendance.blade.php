@@ -2,7 +2,7 @@
     <p>出欠を登録できる授業がありません。画面を更新してください。</p>
 @else
     <p>{{ $selectedSlot->course->course_name }}　{{ $selectedSlot->course->classGroup->class_name }}　{{ $lessonDate }}　{{ $selectedSlot->period_no }}時限</p>
-    <form method="POST" action="{{ route('admin.attendance.update',$lessonSession) }}">
+    <form method="POST" action="{{ route(request()->routeIs('teacher.attendance.edit') ? 'teacher.attendance.update' : 'admin.attendance.update',$lessonSession) }}">
         @csrf
         @method('PUT')
         <button type="button" class="link" data-present>全員を出席にする</button>

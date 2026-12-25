@@ -112,8 +112,8 @@ final class DashboardCompletionTest extends TestCase
     public function test_teacher_dashboard_shows_assigned_lesson_and_visible_announcement(): void
     {
         Carbon::setTestNow('2026-07-27 09:00:00');
-        [$course, $teacher] = $this->courseContext();
-        TimetableSlot::factory()->create([
+        [$course, $teacher, $student] = $this->courseContext();
+        $slot = TimetableSlot::factory()->create([
             'course_id' => $course->id,
             'day_of_week' => DayOfWeek::Monday,
             'period_no' => 2,
@@ -134,7 +134,25 @@ final class DashboardCompletionTest extends TestCase
             ->assertSeeText($course->course_name)
             ->assertSeeText('本日の出欠未登録')
             ->assertSeeText('評価未確定')
+            ->assertSee('data-day-filter', false)
+            ->assertDontSee(route('admin.attendance.edit'))
             ->assertSeeText($announcement->title);
+
+        $headers = ['X-LMS-Panel' => 'attendance'];
+        $panel = $this->get(route('teacher.attendance.edit', [
+            'timetable_slot_id' => $slot->id,
+            'lesson_date' => '2026-07-27',
+        ]), $headers)->assertOk()->assertSeeText($student->student_name);
+        $url = route('teacher.attendance.update', LessonSession::sole());
+        $panel->assertSee($url)->assertDontSee(route('admin.attendance.update', LessonSession::sole()));
+        $this->putJson($url, ['records' => []], $headers)->assertUnprocessable();
+        $this->putJson($url, ['records' => [[
+            'student_id' => $student->id,
+            'attendance_status' => 'present',
+            'note' => '教員確認',
+        ]]], $headers)->assertOk()->assertJsonPath('saved', 1);
+        $this->assertDatabaseHas('attendance_records', ['student_id' => $student->id, 'note' => '教員確認']);
+        $this->get(route('teacher.dashboard'))->assertOk()->assertSeeText('100%');
     }
 
     /**
@@ -200,6 +218,9 @@ final class DashboardCompletionTest extends TestCase
             ->get(route('student.dashboard'))
             ->assertOk()
             ->assertSeeText($student->student_name.'さん')
+            ->assertSee('data-day-filter', false)
+            ->assertDontSee(route('teacher.attendance.edit'))
+            ->assertDontSee(route('admin.attendance.edit'))
             ->assertSeeText('Google Classroom')
             ->assertSeeText($announcement->title)
             ->assertSeeText($link->link_name)

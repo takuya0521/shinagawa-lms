@@ -249,3 +249,23 @@ aside a:hover,.news:hover{color:var(--rose);background:#fff1f6}
 .dashboard-dark .primary{background:#ae326d}
 .dashboard-dark .brand img{background:white;border-radius:10px}
 @media(prefers-reduced-motion:reduce){a:hover,a:hover svg,a:hover .icon{transform:none!important}}
+.study{min-width:0;display:grid;gap:18px}
+.metrics,.services{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.metrics div,.services a{border:1px solid var(--line);padding:12px;border-radius:12px;overflow-wrap:anywhere}
+.metrics b{font-size:18px}
+.services{margin-top:16px}
+.services a:hover,.study .row:focus{background:var(--line);box-shadow:inset 3px 0 var(--pink)}
+.study .row{grid-template-columns:1fr 1.55fr 1.1fr 105px}
+.study .row .tag{font-size:11px}
+.study .tabs{flex-wrap:wrap}
+.wrap>.flex.between>div{min-width:0;overflow-wrap:anywhere}
+.wrap>.flex.between>.btn{flex:none}
+.lms-role-teacher .row{grid-template-columns:1fr 1.6fr 1fr 1fr 16px}
+.lms-role-teacher .row .tag{white-space:normal}
+@media(max-width:620px){
+    .study .row:not(.head){grid-template-columns:72px 1fr 88px}
+    .study .row .tag{padding:5px}
+    .lms-role-teacher .row:not(.head){grid-template-columns:72px 1fr 74px 14px}
+    .wrap>.flex.between{flex-wrap:wrap}
+    .study{gap:12px}
+}
