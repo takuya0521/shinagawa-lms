@@ -87,3 +87,10 @@
         & h2 {font-size:16px}
     }
 }
+
+.att .att-filter-link {
+    display:inline-flex;align-items:center;gap:5px;margin-top:5px;padding:4px 9px;
+    background:#e8f6fc;color:#255872;border-radius:8px;font-size:13px;font-weight:600;
+    transition:background-color .16s;
+}
+.att .att-filter-link:hover {background:#cdedfa}

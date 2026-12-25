@@ -9,6 +9,11 @@
     @foreach (array_unique($errors->all()) as $message)
         <x-feedback type="error" :message="$message" />
     @endforeach
+    @php
+        $list = collect(request()->query('list', []))
+            ->only(['date_from','date_to','student_id','course_id','grade','class_group_id','attendance_status','page'])
+            ->filter(fn ($value) => is_string($value))->all();
+    @endphp
     <section class="space-y-6">
         <div class="p-6 lms-panel">
             <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
@@ -25,10 +30,10 @@
                 </div>
 
                 <a
-                    href="{{ route('admin.students.show', $student) }}"
+                    href="{{ $list ? route('admin.attendance.index', $list) : route('admin.students.show', $student) }}"
                     class="rounded-lg border px-4 py-2 text-sm font-semibold lms-border-neutral-default"
                 >
-                    生徒詳細へ戻る
+                    {{ $list ? '出欠一覧へ戻る' : '生徒詳細へ戻る' }}
                 </a>
             </div>
         </div>
@@ -80,6 +85,9 @@
                 action="{{ route('admin.students.attendance.show', $student) }}"
                 class="grid gap-4 md:grid-cols-4"
             >
+                @foreach ($list as $key => $value)
+                    <input type="hidden" name="list[{{ $key }}]" value="{{ $value }}">
+                @endforeach
                 <div>
                     <label for="date_from" class="block text-sm font-semibold">開始日</label>
                     <input
@@ -142,7 +150,7 @@
 
                 <div class="flex justify-end gap-3 md:col-span-4">
                     <a
-                        href="{{ route('admin.students.attendance.show', $student) }}"
+                        href="{{ route('admin.students.attendance.show', ['student'=>$student, 'list'=>$list]) }}"
                         class="rounded-lg border px-5 py-2.5 font-semibold lms-border-neutral-default"
                     >
                         クリア

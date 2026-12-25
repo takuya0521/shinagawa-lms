@@ -19,6 +19,7 @@
         ];
         $filters = request()->only(['student_id','course_id','grade','class_group_id','attendance_status']);
         $dates = ['date_from'=>$dateFrom->toDateString(), 'date_to'=>$dateTo->toDateString()];
+        $listQuery = [...$filters, ...$dates, 'page'=> $attendanceRecords->currentPage()];
         $counts = ['present'=>$statistics->presentCount, 'absent'=>$statistics->absentCount,
             'late'=>$statistics->lateCount, 'early_leave'=>$statistics->earlyLeaveCount];
         $extra = collect($filters)->only(['grade','class_group_id','attendance_status'])->filter()->count();
@@ -232,12 +233,16 @@
                                     class="whitespace-nowrap px-5 py-4 text-sm font-semibold lms-text-neutral-strong"
                                 >{{ $attendanceRecord->lessonSession->lesson_date->format('Y/m/d') }}</td>
                                 <td class="px-5 py-4 text-sm lms-text-neutral-secondary">
-                                    <a class="lms-link-primary font-semibold"
-                                       href="{{ route('admin.attendance.index', [...$filters, ...$dates, 'student_id'=>$attendanceRecord->student_id]) }}">{{ $attendanceRecord->student->student_name }}</a>
-                                    <a class="ml-2 text-xs underline" href="{{ route('admin.students.attendance.show', $attendanceRecord->student) }}">履歴</a>
-                                    <div
-                                        class="mt-1 text-xs lms-text-neutral-muted"
-                                    >{{ $attendanceRecord->student->student_no }}</div>
+                                    <a class="lms-link-primary font-semibold hover:underline"
+                                       title="出欠履歴を見る"
+                                       aria-label="{{ $attendanceRecord->student->student_name }}の出欠履歴を見る"
+                                       href="{{ route('admin.students.attendance.show', ['student'=>$attendanceRecord->student, ...$dates, 'list'=>$listQuery]) }}">{{ $attendanceRecord->student->student_name }}</a>
+                                    <div class="mt-1 text-xs lms-text-neutral-muted">{{ $attendanceRecord->student->student_no }}</div>
+                                    @if ($selectedStudentId)
+                                        <a class="att-filter-link" href="{{ route('admin.attendance.index', [...$filters, ...$dates, 'student_id'=>null]) }}">生徒の絞り込みを解除</a>
+                                    @else
+                                        <a class="att-filter-link" href="{{ route('admin.attendance.index', [...$filters, ...$dates, 'student_id'=>$attendanceRecord->student_id]) }}">この生徒で絞り込む</a>
+                                    @endif
                                 </td>
                                 <td class="px-5 py-4 text-sm lms-text-neutral-secondary">
                                     <div
