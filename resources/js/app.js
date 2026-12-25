@@ -1,3 +1,4 @@
+import './attendance-list.js';
 import './edit-confirm.js';
 import './timetable.js';
 import './session-warning.js';

@@ -1,8 +1,89 @@
-/*
- * 管理者向け出欠管理画面専用
- *
- * 表示項目数に応じた表幅をこの画面内だけで調整し、他の一覧画面へ影響させない。
- */
-.page-admin-attendance-index {
-    --page-table-min-width: 74rem;
+.page-admin-attendance-index { --page-table-min-width: 54rem }
+.att {
+    display:grid; gap:16px; grid-template-columns:minmax(0,1fr);
+    & .att-bar, & nav, & .att-actions {display:flex; align-items:center; flex-wrap:wrap; gap:8px}
+    & .att-bar {justify-content:space-between}
+    & h2 {font-size:1rem;font-weight:700}
+    & small {font-size:.82rem;color:var(--att-muted,#596780);margin-left:6px;font-weight:500}
+    & .att-bar a, & .att-actions > * {
+        display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;
+        border-radius:10px;padding:8px 16px;font-weight:600;font-size:14px;
+        transition:background-color .16s,box-shadow .16s;
+    }
+    & nav a, & .att-actions a {background:#fff;color:#444661;border:1px solid #e6dce4}
+    & nav a:hover, & .att-actions a:hover {background:#e5f7ff;color:#214e68}
+    & nav a[aria-current] {background:#ffe8f3;color:#a31c61;border-color:#ffc6df}
+    & .att-filter {display:grid;grid-template-columns:1fr auto;gap:12px;padding:18px 20px;align-items:start}
+    & .att-fields {grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+    & .att-fields > div {min-width:0}
+    & .att-fields :is(input,select) {min-width:0;height:44px;font-size:14px}
+    & summary {cursor:pointer;font-size:14px;font-weight:600;line-height:42px}
+    & details[open] {grid-column:1/-1}
+    & details .att-fields {grid-template-columns:repeat(3,minmax(0,1fr))}
+    & .att-actions {grid-column:2;justify-self:end}
+    & .att-actions button {min-width:90px}
+    & .att-stats {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+    & .att-stats > div {padding:15px 20px;border-top:3px solid #bce7f5}
+    & .att-stats > div:nth-child(2), & .att-stats > div:nth-child(3) {border-top-color:#f4b7d4}
+    & .att-records > .att-bar {padding:16px 20px}
+    & .att-records nav a {min-height:36px;padding:6px 12px}
+}
+@supports (appearance:base-select) {
+    .att .att-fields select {display:flex!important;align-items:center;justify-content:space-between}
+}
+@media(max-width:980px) {
+    .att .att-stats,.att .att-fields,.att details .att-fields {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:640px) {
+    .att .att-filter {grid-template-columns:minmax(0,1fr);padding:14px}
+    .att .att-actions {grid-column:1}
+    .att .att-fields > div:has(select) {grid-column:1/-1}
+    .att .att-stats > div,.att .att-records > .att-bar {padding:12px}
+    .att .att-bar a {padding:8px 12px}
+    .att .att-fields input {padding-inline:4px}
+    .att summary {line-height:1.6}
+}
+
+.att .att-records table:has(td[colspan]) {min-width:0!important;width:100%}
+@media(max-width:900px) {
+    .att .att-records :is(table,tbody,tr,td) {display:block;width:100%!important;min-width:0!important}
+    .att .att-records thead {display:none}
+    .att .att-records tr {border-top:1px solid #ecdde6;padding:12px}
+    .att .att-records td:not([colspan]) {position:relative;padding:7px 0 7px 98px!important;white-space:normal!important;overflow-wrap:anywhere;text-align:left!important}
+    .att .att-records td::before {position:absolute;left:0;font-size:13px;font-weight:600}
+    .att .att-records td:nth-child(1):not([colspan])::before {content:"授業日"}
+    .att .att-records td:nth-child(2)::before {content:"生徒"}
+    .att .att-records td:nth-child(3)::before {content:"授業"}
+    .att .att-records td:nth-child(4)::before {content:"区分"}
+    .att .att-records td:nth-child(5)::before {content:"登録・修正者"}
+    .att .att-records td:nth-child(6)::before {content:"操作"}
+    .att .att-records nav a {padding:6px;font-size:13px;gap:3px}
+}
+
+.att-tag {display:inline-block;border-radius:20px;padding:4px 10px;background:#e2f6fc;color:#28607a}
+.att-tag[data-state=absent] {background:#ffe6ef;color:#ad2555}
+.att-tag:is([data-state=late],[data-state=early_leave]) {background:#efeff8;color:#505477}
+#daily-attendance {
+    margin:auto;width:min(94vw,740px);max-height:90dvh;padding:0 22px 20px;border:0;
+    border-radius:20px;background:white;color:#252441;overflow:auto;
+    &::backdrop {background:#24203768}
+    & header {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:18px 0;position:sticky;top:0;background:inherit;z-index:1}
+    & h2 {font-weight:700;font-size:20px}
+    & button {padding:10px 14px;border-radius:10px;border:1px solid #e4dce5;cursor:pointer}
+    & button:hover {filter:brightness(.94)}
+    & [role=alert] {color:#aa224b}
+    & [data-daily-body]>p {padding:14px;background:#e6f7ff;border-radius:12px;margin-bottom:10px}
+    & .entry {display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid #efe4eb}
+    & .entry label {display:grid;grid-template-columns:1fr 108px;align-items:center;overflow-wrap:anywhere}
+    & small {grid-row:2;color:#596780}
+    & .entry select {grid-column:2;grid-row:1/3}
+    & :is(input,select) {border:1px solid #cad6e6;min-width:0;width:100%;padding:10px;border-radius:9px}
+    & .save-area {position:sticky;bottom:0;background:inherit;text-align:right;padding:12px 0}
+    & form {background:inherit}
+    & [data-daily-body] {background:inherit}
+    & [type=submit] {background:#b52b72;color:white;font-weight:600}
+    @media(max-width:650px) {
+        & .entry {grid-template-columns:1fr}
+        & h2 {font-size:16px}
+    }
 }

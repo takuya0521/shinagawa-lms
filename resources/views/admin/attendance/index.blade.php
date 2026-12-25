@@ -9,46 +9,33 @@
     @foreach (array_unique($errors->all()) as $message)
         <x-feedback type="error" :message="$message" />
     @endforeach
-    <section class="space-y-6">
-        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
-            <a
-                href="{{ route('admin.attendance.edit') }}"
-                class="rounded-lg px-5 py-3 text-center font-semibold lms-button-primary"
-            >
-                日別出欠を確認・修正
-            </a>
+    @php
+        $today = now('Asia/Tokyo')->toImmutable();
+        $periods = [
+            '今日' => [$today, $today],
+            '今週' => [$today->startOfWeek(1), $today->endOfWeek(0)],
+            '今月' => [$today->startOfMonth(), $today->endOfMonth()],
+            '先月' => [$today->subMonthNoOverflow()->startOfMonth(), $today->subMonthNoOverflow()->endOfMonth()],
+        ];
+        $filters = request()->only(['student_id','course_id','grade','class_group_id','attendance_status']);
+        $dates = ['date_from'=>$dateFrom->toDateString(), 'date_to'=>$dateTo->toDateString()];
+        $counts = ['present'=>$statistics->presentCount, 'absent'=>$statistics->absentCount,
+            'late'=>$statistics->lateCount, 'early_leave'=>$statistics->earlyLeaveCount];
+        $extra = collect($filters)->only(['grade','class_group_id','attendance_status'])->filter()->count();
+    @endphp
+    <section class="att">
+        <div class="att-bar">
+            <nav aria-label="集計期間">
+                @foreach ($periods as $label => [$start, $end])
+                    @php($range = ['date_from'=>$start->toDateString(), 'date_to'=>$end->toDateString()])
+                    <a href="{{ route('admin.attendance.index', [...$filters, ...$range]) }}"
+                       @if($dates === $range) aria-current="page" @endif>{{ $label }}</a>
+                @endforeach
+            </nav>
+            <a data-daily href="{{ route('admin.attendance.edit') }}" class="lms-button-primary">日別出欠を確認・修正</a>
         </div>
-
-        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div class="p-5 lms-panel">
-                <p class="text-sm font-semibold lms-text-neutral-muted">講義日数</p>
-                <p class="mt-2 text-3xl font-bold">{{ $statistics->lessonCount }}</p>
-            </div>
-            <div class="p-5 lms-panel">
-                <p class="text-sm font-semibold lms-text-neutral-muted">出欠登録</p>
-                <p
-                    class="mt-2 text-3xl font-bold"
-                >{{ $statistics->recordedCount }}/{{ $statistics->expectedRecordCount }}</p>
-            </div>
-            <div class="p-5 lms-panel">
-                <p class="text-sm font-semibold lms-text-neutral-muted">未登録</p>
-                <p
-                    class="mt-2 text-3xl font-bold {{ $statistics->missingCount > 0 ? 'lms-text-warning' :
-                        'lms-text-success' }}"
-                >{{ $statistics->missingCount }}</p>
-            </div>
-            <div class="p-5 lms-panel">
-                <p class="text-sm font-semibold lms-text-neutral-muted">出席率</p>
-                <p class="mt-2 text-3xl font-bold">{{ $statistics->attendanceRateLabel() }}</p>
-                @unless ($statistics->canCalculateAttendanceRate())
-                    <p class="mt-2 text-xs lms-text-neutral-muted">出席率を算出できないデータが含まれています。</p>
-                @endunless
-            </div>
-        </div>
-
-        <div class="p-6 lms-panel">
-            <form method="GET" action="{{ route('admin.attendance.index') }}" class="space-y-4">
-                <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <form method="GET" action="{{ route('admin.attendance.index') }}" class="att-filter lms-panel">
+            <div class="att-fields">
                     <div>
                         <label
                             for="date_from"
@@ -82,7 +69,7 @@
                         <select
                             id="student_id"
                             name="student_id"
-                            class="mt-2 block w-full rounded-lg border px-3 py-2 lms-form-control"
+                            class="mt-2 w-full rounded-lg border px-3 py-2 lms-form-control"
                         >
                             <option value="">すべて</option>
                             @foreach ($students as $student)
@@ -98,7 +85,7 @@
                         <select
                             id="course_id"
                             name="course_id"
-                            class="mt-2 block w-full rounded-lg border px-3 py-2 lms-form-control"
+                            class="mt-2 w-full rounded-lg border px-3 py-2 lms-form-control"
                         >
                             <option value="">すべて</option>
                             @foreach ($courses as $course)
@@ -109,12 +96,16 @@
                             @endforeach
                         </select>
                     </div>
+            </div>
+            <details @if($extra) open @endif>
+                <summary>詳細条件（学年・クラス・出欠区分）@if($extra) {{ $extra }}件指定中 @endif</summary>
+                <div class="att-fields">
                     <div>
                         <label for="grade" class="block text-sm font-semibold lms-text-neutral-secondary">学年</label>
                         <select
                             id="grade"
                             name="grade"
-                            class="mt-2 block w-full rounded-lg border px-3 py-2 lms-form-control"
+                            class="mt-2 w-full rounded-lg border px-3 py-2 lms-form-control"
                         >
                             <option value="">すべて</option>
                             @foreach ($grades as $grade)
@@ -133,7 +124,7 @@
                         <select
                             id="class_group_id"
                             name="class_group_id"
-                            class="mt-2 block w-full rounded-lg border px-3 py-2 lms-form-control"
+                            class="mt-2 w-full rounded-lg border px-3 py-2 lms-form-control"
                         >
                             <option value="">すべて</option>
                             @foreach ($classGroups as $classGroup)
@@ -152,7 +143,7 @@
                         <select
                             id="attendance_status"
                             name="attendance_status"
-                            class="mt-2 block w-full rounded-lg border px-3 py-2 lms-form-control"
+                            class="mt-2 w-full rounded-lg border px-3 py-2 lms-form-control"
                         >
                             <option value="">すべて</option>
                             @foreach ($attendanceStatuses as $attendanceStatus)
@@ -164,27 +155,55 @@
                         </select>
                     </div>
                 </div>
-                <div class="flex justify-end gap-3">
-                    <a
-                        href="{{ route('admin.attendance.index') }}"
-                        class="rounded-lg border lms-border-neutral-default px-5 py-2.5 font-semibold
-                            lms-text-neutral-secondary lms-hover-bg-neutral-subtle"
-                    >クリア</a>
-                    <button type="submit" class="rounded-lg px-5 py-2.5 font-semibold lms-button-primary">検索</button>
-                </div>
-            </form>
-        </div>
-
-        <div class="p-5 lms-panel">
-            <div class="flex flex-wrap gap-4 text-sm">
-                <span>出席 <strong>{{ $statistics->presentCount }}</strong></span>
-                <span>欠席 <strong>{{ $statistics->absentCount }}</strong></span>
-                <span>遅刻 <strong>{{ $statistics->lateCount }}</strong></span>
-                <span>早退 <strong>{{ $statistics->earlyLeaveCount }}</strong></span>
+            </details>
+            <div class="att-actions">
+                <a href="{{ route('admin.attendance.index') }}">クリア</a>
+                <button type="submit" class="lms-button-primary">検索</button>
+            </div>
+        </form>
+        <h2>{{ $dateFrom->format('Y/m/d') }} 〜 {{ $dateTo->format('Y/m/d') }} の集計 <small>全出欠区分</small></h2>
+        <div class="att-stats">
+            <div class="lms-panel">
+                <p class="text-sm font-semibold lms-text-neutral-muted">講義日数</p>
+                <p class="mt-2 text-3xl font-bold">{{ $statistics->lessonCount }}</p>
+            </div>
+            <div class="lms-panel">
+                <p class="text-sm font-semibold lms-text-neutral-muted">出欠登録</p>
+                <p
+                    class="mt-2 text-3xl font-bold"
+                >{{ $statistics->recordedCount }}/{{ $statistics->expectedRecordCount }}</p>
+            </div>
+            <div class="lms-panel">
+                <p class="text-sm font-semibold lms-text-neutral-muted">未登録</p>
+                <p
+                    class="mt-2 text-3xl font-bold {{ $statistics->missingCount > 0 ? 'lms-text-warning' :
+                        'lms-text-success' }}"
+                >{{ $statistics->missingCount }}</p>
+            </div>
+            <div class="lms-panel">
+                <p class="text-sm font-semibold lms-text-neutral-muted">出席率</p>
+                <p class="mt-2 text-3xl font-bold">{{ $statistics->attendanceRateLabel() }}</p>
+                @unless ($statistics->canCalculateAttendanceRate())
+                    <p class="mt-2 text-xs lms-text-neutral-muted">算出に必要なデータが不足しています。</p>
+                @endunless
             </div>
         </div>
 
-        <div class="overflow-hidden lms-panel">
+
+        <div class="att-records lms-panel">
+            <div class="att-bar">
+                <h2>出欠記録 <small>{{ $attendanceRecords->total() }} 件</small></h2>
+                <nav aria-label="出欠区分で絞り込み">
+                    <a href="{{ route('admin.attendance.index', [...$filters, ...$dates, 'attendance_status'=>null]) }}"
+                       @if(!$selectedAttendanceStatus) aria-current="page" @endif>すべて</a>
+                    @foreach ($attendanceStatuses as $status)
+                        <a href="{{ route('admin.attendance.index', [...$filters, ...$dates, 'attendance_status'=>$status->value]) }}"
+                           @if($selectedAttendanceStatus === $status) aria-current="page" @endif>
+                            {{ $status->label() }} <strong>{{ $counts[$status->value] }}</strong>
+                        </a>
+                    @endforeach
+                </nav>
+            </div>
             <div class="overflow-x-auto">
                 <table class="min-w-full divide-y lms-divide-neutral-subtle lms-table lms-table--balanced">
                     <thead class="lms-bg-neutral-subtle">
@@ -213,10 +232,9 @@
                                     class="whitespace-nowrap px-5 py-4 text-sm font-semibold lms-text-neutral-strong"
                                 >{{ $attendanceRecord->lessonSession->lesson_date->format('Y/m/d') }}</td>
                                 <td class="px-5 py-4 text-sm lms-text-neutral-secondary">
-                                    <a
-                                        href="{{ route('admin.students.attendance.show', $attendanceRecord->student) }}"
-                                        class="font-semibold lms-link-primary"
-                                    >{{ $attendanceRecord->student->student_name }}</a>
+                                    <a class="lms-link-primary font-semibold"
+                                       href="{{ route('admin.attendance.index', [...$filters, ...$dates, 'student_id'=>$attendanceRecord->student_id]) }}">{{ $attendanceRecord->student->student_name }}</a>
+                                    <a class="ml-2 text-xs underline" href="{{ route('admin.students.attendance.show', $attendanceRecord->student) }}">履歴</a>
                                     <div
                                         class="mt-1 text-xs lms-text-neutral-muted"
                                     >{{ $attendanceRecord->student->student_no }}</div>
@@ -233,7 +251,7 @@
                                 </td>
                                 <td
                                     class="whitespace-nowrap px-5 py-4 text-sm font-semibold text-center"
-                                >{{ $attendanceRecord->attendance_status->label() }}</td>
+                                ><span class="att-tag" data-state="{{ $attendanceRecord->attendance_status->value }}">{{ $attendanceRecord->attendance_status->label() }}</span></td>
                                 <td class="px-5 py-4 text-sm lms-text-neutral-secondary">
                                     {{ $attendanceRecord->recorder->name }}
                                     @if ($attendanceRecord->corrector !== null)
@@ -249,7 +267,7 @@
                                             $attendanceRecord->lesson_session_id])
                                         }}"
                                         class="font-semibold lms-link-primary"
-                                    >日別確認・修正</a>
+                                    data-daily>日別確認・修正</a>
                                 </td>
                             </tr>
                         @empty
@@ -267,4 +285,9 @@
             @endif
         </div>
     </section>
+    <dialog id="daily-attendance" aria-labelledby="daily-title">
+        <header><h2 id="daily-title">日別出欠を確認・修正</h2><button type="button">閉じる</button></header>
+        <div role="alert"></div>
+        <div data-daily-body></div>
+    </dialog>
 @endsection
