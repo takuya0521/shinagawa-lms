@@ -97,7 +97,25 @@ header{height:58px}
 .flex{gap:8px}
 }
 
-body{--pink:#ef78bc;--sky:#83d6f5;--rose:#aa316f;--line:#f0e7ee;background:linear-gradient(115deg,#fff6fb,#f4faff);min-height:100vh}
+body{--pink:#ef78bc;--sky:#83d6f5;--rose:#aa316f;--line:#f0e7ee;min-height:100vh}
+main{isolation:isolate;min-height:100vh}
+main::before{
+    content:"";
+    position:fixed;
+    inset:0 0 0 228px;
+    z-index:-1;
+    pointer-events:none;
+    --ring:#f7dbea;
+    --orb:#daf3f3;
+    --base:linear-gradient(145deg,#fffefe,#fff8fb 56%,#fff4f9);
+    background:
+        radial-gradient(circle at 100% 0%,transparent 0 138px,var(--ring) 139px 194px,transparent 195px),
+        radial-gradient(circle at 5% 92%,var(--orb) 0 132px,transparent 133px),
+        var(--base);
+}
+.dashboard-dark main::before{--ring:#442b3e;--orb:#203746;--base:#191820}
+@media(min-width:1151px){.is-sidebar-collapsed main::before{left:82px}}
+@media(max-width:1150px){main::before{left:0}}
 
 button,.icon,button svg,.tag,.ring strong{transition:background-color .18s,color .18s,transform .2s,box-shadow .2s,border-color .2s}
 
