@@ -16,6 +16,7 @@ final class PasswordLifecycleTest extends TestCase
 
     public function test_registration_reset_and_personal_change_produce_usable_login_passwords(): void
     {
+        config(['fortify.admin_mfa' => true]);
         $admin = User::factory()->create(['role' => UserRole::Admin, 'status' => UserStatus::Active]);
         $data = ['name' => 'Password Test', 'email' => 'policy@example.com', 'role' => 'admin', 'status' => 'active'];
         $password = 'Strong Pass123!';

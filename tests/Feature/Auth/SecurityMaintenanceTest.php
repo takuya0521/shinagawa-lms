@@ -87,6 +87,7 @@ final class SecurityMaintenanceTest extends TestCase
      */
     public function test_authentication_audit(): void
     {
+        config(['fortify.admin_mfa' => true]);
         $user = User::factory()->create(['role' => UserRole::Admin, 'status' => UserStatus::Active,
             'password' => 'ExamplePass123']);
         $sink = \Mockery::spy();

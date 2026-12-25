@@ -85,7 +85,7 @@ class FortifyServiceProvider extends ServiceProvider
             }
 
             $request->session()->forget(['admin_mfa', 'mfa_verified']);
-            if ($user->role === UserRole::Admin) {
+            if (config('fortify.admin_mfa') && $user->role === UserRole::Admin) {
                 app(AdminMfaController::class)->begin($request, $user);
             }
 

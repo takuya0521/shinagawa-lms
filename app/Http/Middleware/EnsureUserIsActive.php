@@ -40,7 +40,7 @@ final class EnsureUserIsActive
         // 保管期間より短い権限別の無操作時間を、画面描画と更新の両方で判定する。
         $now = now()->getTimestamp();
         $session = $request->session();
-        if ($user->role === UserRole::Admin) {
+        if (config('fortify.admin_mfa') && $user->role === UserRole::Admin) {
             if (Auth::viaRemember() || $session->get('mfa_verified') !== $user->mfaStamp()) {
                 Auth::logout();
                 $session->invalidate();

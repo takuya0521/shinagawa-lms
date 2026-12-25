@@ -11,6 +11,30 @@ final class AdminMfaTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config(['fortify.admin_mfa' => true]);
+    }
+
+    public function test_pause_preserves_enrollment_and_blocks_pending_verification(): void
+    {
+        $user = $this->start();
+        $this->enrollAdmin();
+        $user->refresh();
+        $this->post('/logout');
+        $this->start($user);
+        config(['fortify.admin_mfa' => false]);
+        $this->get('/admin-mfa')->assertNotFound();
+        $this->post('/admin-mfa', ['code' => $user->recoveryCodes()[0]])->assertNotFound();
+        $this->post('/login', ['email' => $user->email, 'password' => 'ExamplePass123'])->assertRedirectToRoute('dashboard');
+        $this->get('/dashboard')->assertRedirectToRoute('admin.dashboard');
+        $this->assertSame($user->two_factor_secret, $user->fresh()->two_factor_secret);
+        $this->assertSame($user->two_factor_recovery_codes, $user->fresh()->two_factor_recovery_codes);
+        config(['fortify.admin_mfa' => true]);
+        $this->get('/dashboard')->assertRedirectToRoute('login');
+    }
+
     private function start(?User $user = null): User
     {
         $user ??= User::factory()->create(['remember_token' => null, 'role' => 'admin', 'status' => 'active', 'password' => 'ExamplePass123']);

@@ -134,4 +134,6 @@ return [
     */
 
     'features' => [],
+
+    'admin_mfa' => env('ADMIN_MFA_ENABLED', false),
 ];

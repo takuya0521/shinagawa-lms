@@ -134,7 +134,7 @@ final class LoginAuthenticationTest extends TestCase
             'password' => 'CorrectPass123!',
         ]);
 
-        if ($role === UserRole::Admin) {
+        if (config('fortify.admin_mfa') && $role === UserRole::Admin) {
             $response->assertRedirectToRoute('admin-mfa.show');
             $this->enrollAdmin();
         } else {

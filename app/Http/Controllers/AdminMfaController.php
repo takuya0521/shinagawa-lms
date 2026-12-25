@@ -44,6 +44,7 @@ final class AdminMfaController
 
     private function pending(Request $request, bool $lock = false): ?User
     {
+        abort_unless(config('fortify.admin_mfa'), 404);
         $pending = $request->session()->get('admin_mfa');
         if (! $pending || $pending['until'] <= now()->timestamp) {
             return null;
