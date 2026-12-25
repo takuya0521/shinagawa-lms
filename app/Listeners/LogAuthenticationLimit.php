@@ -2,8 +2,11 @@
 
 namespace App\Listeners;
 
+use App\Services\Security\AuthenticationAlert;
 use Illuminate\Foundation\Http\Events\RequestHandled;
 use Illuminate\Support\Facades\Log;
+
+use function Illuminate\Support\defer;
 
 /** ログインとパスワード変更の回数制限を監査ログへ記録する。 */
 final class LogAuthenticationLimit
@@ -26,5 +29,10 @@ final class LogAuthenticationLimit
             'route' => $request->route()->getName(),
             'user_id' => $request->user()?->getAuthIdentifier(),
         ]);
+
+        $route = (string) $request->route()->getName();
+        $time = now('Asia/Tokyo')->format('Y年m月d日 H:i:s').' JST';
+        // 429応答でも終了処理で実行し、メール配送を認証判定から切り離す。
+        defer(static fn () => app(AuthenticationAlert::class)->send($route, $time), always: true);
     }
 }
