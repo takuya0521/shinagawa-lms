@@ -553,6 +553,11 @@ Route::middleware(['auth', 'active', 'auth.session'])->group(function (): void {
             )->name('attendance.edit');
 
             Route::put(
+                '/attendance/records/{attendanceRecord}',
+                [AdminAttendanceEntryController::class, 'correctRecord'],
+            )->name('attendance.records.update');
+
+            Route::put(
                 '/attendance/{lessonSession}',
                 [AdminAttendanceEntryController::class, 'update'],
             )->name('attendance.update');

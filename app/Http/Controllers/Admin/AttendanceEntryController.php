@@ -5,7 +5,10 @@ namespace App\Http\Controllers\Admin;
 use App\Actions\Attendance\EnsureLessonSessionAction;
 use App\Actions\Attendance\SaveAttendanceBulkAction;
 use App\Enums\AttendanceStatus;
+use App\Enums\LessonStatus;
 use App\Enums\MasterStatus;
+use App\Models\AttendanceRecord;
+use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\AttendanceEntryRequest;
 use App\Http\Requests\Admin\SaveAttendanceRequest;
@@ -101,6 +104,17 @@ final class AttendanceEntryController extends Controller
         }
 
         $panel = $request->header('X-LMS-Panel') === 'attendance';
+        if ($panel && $request->has('record_id')) {
+            $record = $attendanceRecords->firstWhere('id', $request->integer('record_id'));
+            abort_unless($record && $students->contains('id', $record->student_id), 404);
+
+            return view('admin.attendance._record', [
+                'record' => $record,
+                'session' => $lessonSession,
+                'slot' => $selectedSlot,
+            ]);
+        }
+
         return view($panel ? 'dashboard._attendance' : 'admin.attendance.edit', [
             'timetableSlots' => $timetableSlots,
             'selectedSlot' => $selectedSlot,
@@ -147,5 +161,34 @@ final class AttendanceEntryController extends Controller
                 'status',
                 "出欠を{$result->savedCount}件保存しました。",
             );
+    }
+
+    public function correctRecord(
+        SaveAttendanceRequest $request,
+        AttendanceRecord $attendanceRecord,
+        TargetStudentQuery $targetStudentQuery,
+    ): \Illuminate\Http\JsonResponse {
+        $rows = $request->records();
+        abort_unless(count($rows) === 1, 422);
+
+        return DB::transaction(function () use ($attendanceRecord, $rows, $targetStudentQuery, $request) {
+            $session = $attendanceRecord->lessonSession()->lockForUpdate()->firstOrFail();
+            $record = $session->attendanceRecords()->lockForUpdate()->findOrFail($attendanceRecord->id);
+            $row = $rows[0];
+            abort_unless($row['student_id'] === $record->student_id, 422);
+            if ($session->status === LessonStatus::Cancelled ||
+                ! $targetStudentQuery->execute($session->timetableSlot->course)->contains('id', $record->student_id) ||
+                $request->input('original_status') !== $record->attendance_status->value ||
+                trim((string) $request->input('original_note')) !== trim((string) $record->note)) {
+                return response()->json(['errors' => ['record' => ['出欠または授業の情報が変わりました。開き直してください。']]], 422);
+            }
+            $record->update([
+                'attendance_status' => $row['attendance_status'],
+                'note' => $row['note'],
+                'corrected_by' => $request->user()->id,
+            ]);
+
+            return response()->json(['saved' => 1]);
+        });
     }
 }

@@ -32,7 +32,7 @@
                        @if($dates === $range) aria-current="page" @endif>{{ $label }}</a>
                 @endforeach
             </nav>
-            <a data-daily href="{{ route('admin.attendance.edit') }}" class="lms-button-primary">日別出欠を確認・修正</a>
+            <a data-daily href="{{ route('admin.attendance.edit') }}" class="lms-button-primary">授業別に一括登録・修正</a>
         </div>
         <form method="GET" action="{{ route('admin.attendance.index') }}" class="att-filter lms-panel">
             <div class="att-fields">
@@ -264,10 +264,10 @@
                                     <a
                                         href="{{
                                             route('admin.attendance.edit', ['lesson_session_id' =>
-                                            $attendanceRecord->lesson_session_id])
+                                            $attendanceRecord->lesson_session_id, 'record_id' => $attendanceRecord->id])
                                         }}"
                                         class="font-semibold lms-link-primary"
-                                    data-daily>日別確認・修正</a>
+                                    data-daily>個別修正</a>
                                 </td>
                             </tr>
                         @empty
@@ -286,7 +286,7 @@
         </div>
     </section>
     <dialog id="daily-attendance" aria-labelledby="daily-title">
-        <header><h2 id="daily-title">日別出欠を確認・修正</h2><button type="button">閉じる</button></header>
+        <header><h2 id="daily-title">授業別に一括登録・修正</h2><button type="button">閉じる</button></header>
         <div role="alert"></div>
         <div data-daily-body></div>
     </dialog>

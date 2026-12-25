@@ -36,9 +36,9 @@ if (daily) {
             body.innerHTML = html;
             const form = body.querySelector('form');
             if (!form) return;
-            form.querySelector('[data-present]').onclick = () => {
+            form.querySelector('[data-present]')?.addEventListener('click', () => {
                 for (const select of form.querySelectorAll('select')) select.value = 'present';
-            };
+            });
             const submit = form.querySelector('[type=submit]');
             submit.textContent = '変更内容を確認';
             form.onsubmit = async event => {
@@ -70,6 +70,10 @@ if (daily) {
             if (signal.aborted) return;
             body.textContent = '授業を表示できません。授業日と時間割をご確認ください。';
             const retry = document.createElement('button');
+            if (new URL(url).searchParams.has('record_id')) {
+                body.textContent = 'この生徒の出欠を取得できません。画面を再読み込みしてください。';
+                return;
+            }
             retry.textContent = '授業を選び直す';
             retry.onclick = () => load(document.querySelector('[data-daily]').href,true);
             body.append(retry);
@@ -79,6 +83,8 @@ if (daily) {
         link.onclick = event => {
             if (event.ctrlKey || event.metaKey || event.shiftKey) return;
             event.preventDefault();
+            daily.querySelector('h2').textContent = new URL(link.href).searchParams.has('record_id')
+                ? '生徒の出欠を修正' : '授業別に一括登録・修正';
             daily.showModal();
             load(link.href,!new URL(link.href).searchParams.has('lesson_session_id'));
         };

@@ -223,4 +223,27 @@ final class AttendanceManagementTest extends TestCase
             'status' => UserStatus::Active,
         ]);
     }
+
+    public function test_individual_correction_only_changes_the_selected_record(): void
+    {
+        [$session, $student, $teacher] = $this->attendanceRecordContext();
+        $other = Student::factory()->create(['class_group_id' => $student->class_group_id, 'grade' => Grade::First]);
+        $attributes = ['lesson_session_id' => $session->id, 'recorded_by' => $teacher->user_id,
+            'attendance_status' => AttendanceStatus::Present, 'note' => null];
+        $record = AttendanceRecord::factory()->create($attributes + ['student_id' => $student->id]);
+        $second = AttendanceRecord::factory()->create($attributes + ['student_id' => $other->id]);
+        $before = $second->fresh()->getAttributes();
+        $this->actingAs($this->admin())->withHeader('X-LMS-Panel', 'attendance')
+            ->get(route('admin.attendance.edit', ['lesson_session_id' => $session->id, 'record_id' => $record->id]))
+            ->assertOk()->assertSeeText($student->student_name)->assertDontSee('records[1]', false);
+        $url = route('admin.attendance.records.update', $record);
+        $input = ['original_status' => 'present', 'records' => [['student_id' => $student->id,
+            'attendance_status' => 'absent', 'note' => 'test']]];
+        $this->putJson($url, $input)->assertOk()->assertJson(['saved' => 1]);
+        $this->assertSame(AttendanceStatus::Absent, $record->fresh()->attendance_status);
+        $this->putJson($url, $input)->assertStatus(422);
+        $input['records'][0]['student_id'] = $other->id;
+        $this->putJson($url, $input)->assertStatus(422);
+        $this->assertSame($before, $second->fresh()->getAttributes());
+    }
 }
