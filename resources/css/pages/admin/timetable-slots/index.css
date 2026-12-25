@@ -1,8 +1,53 @@
-/*
- * 時間割一覧画面専用
- *
- * 曜日と時限の対応を維持するため、時間割専用の表幅と固定見出しを適用する。
- */
-.page-admin-timetable-slots-index {
-    --page-table-min-width: 74rem;
+.tt {color:var(--ink);font-size:14px;display:grid;gap:18px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.tt [hidden], .tt :is(.tt-grid,.tt-days):not(.wide) [data-extra] {display:none}
+.tt-box {background:var(--lms-surface);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 6px 20px #44243906;min-width:0}
+.tt-row,.tt-actions,.tt-days {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tt-row {align-items:end}
+.tt-row+.tt-row,#tt-extra {margin-top:14px}
+.tt label {display:grid;gap:6px;font-size:13px;font-weight:600;min-width:0;flex:1 1 135px}
+.tt label:has(#class_group_id),.tt label:has(#keyword) {flex-grow:1.6}
+.tt select,.tt input:not([type=checkbox]),.tt .tt-btn {background-color:var(--lms-surface);color:var(--ink);border:1px solid var(--lms-neutral-border-default,#dedfea);border-radius:10px;padding:10px 12px;font-size:14px;min-width:0;min-height:44px}
+.tt select,.tt input:not([type=checkbox]) {width:100%;padding-right:30px;font-weight:500}
+.tt .tt-btn {display:inline-flex;align-items:center;justify-content:center;font-weight:600;cursor:pointer;transition:.18s}
+.tt .tt-main {background:#b6357d;color:#fff;border-color:transparent;box-shadow:0 4px 12px #ef78bc30}
+.tt [aria-current],.tt [aria-pressed=true],.tt .over {color:var(--rose);background:var(--soft);border-color:transparent}
+.tt .tt-btn:disabled {opacity:.6;cursor:default}
+.tt-actions small {margin-left:auto;border-radius:20px;padding:5px 12px;background:var(--ice);color:var(--ink)}
+.tt-grid {display:grid;grid-template-columns:66px repeat(5,minmax(0,1fr));gap:8px;margin-top:16px}
+.tt-grid.wide {grid-template-columns:52px repeat(7,minmax(0,1fr))}
+.tt-grid>strong,.tt-grid>b {display:grid;place-content:center;padding:9px 0}
+.tt-grid>strong {background:var(--lms-neutral-surface-subtle,#f5f8fb);border-radius:8px}
+.tt-cell {display:grid;gap:6px}
+.tt-slot,.tt-empty {display:flex;flex-direction:column;justify-content:center;gap:4px;min-height:110px;padding:12px;border-radius:10px;border:1px solid var(--lms-neutral-border-default,#e6e8ee);transition:.18s;overflow-wrap:anywhere;color:var(--ink)}
+.tt-slot b {font-size:15px;line-height:1.45}
+.tt small,.tt-note {font-size:12px;color:var(--muted)}
+.tt-note {margin-top:14px}
+.tt-empty {align-items:center;font-size:22px;border-style:dashed;color:var(--muted)}
+.tt :is(.tt-slot,.tt-empty,.tt-btn):hover:not(:disabled) {border-color:var(--pink);transform:translateY(-2px);box-shadow:0 5px 14px #b6357d16}
+.tt :is(.tt-slot,.tt-empty):hover {background:var(--soft)}
+.tt :focus-visible {outline:3px solid var(--sky)}
+.tt-days {display:none}
+.tt-edit {max-width:780px;margin:auto;gap:14px}
+.tt-before {display:grid;gap:4px;padding:14px 18px;background:var(--ice);border-radius:12px;overflow-wrap:anywhere}
+.tt-after {background:var(--soft)}
+.tt-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.tt #tt-limit {display:flex;align-items:center}
+.tt #tt-revert {margin-right:auto}
+@media(max-width:850px){
+    .tt-grid,.tt-grid.wide {grid-template-columns:48px minmax(0,1fr)}
+    .tt-grid>strong,.tt-cell:not(.chosen) {display:none}
+    .tt-days {display:flex;gap:4px;margin-top:14px}
+    .tt-days .tt-btn {flex:1;padding:6px 2px}
+    .tt-box {padding:12px}
+    .tt-row label {flex-basis:40%}
+    .tt-row label:has(#class_group_id) {flex-basis:100%}
+    .tt-actions,.tt-row {gap:7px}
+    .tt .tt-btn {padding:8px;font-size:13px}
+    .tt-actions small {margin-left:0}
 }
+@media(max-width:600px){
+    .tt-fields {grid-template-columns:minmax(0,1fr)}
+    .tt-edit .tt-actions {gap:6px}
+    .tt-edit #tt-revert {margin:0}
+}
+@media(prefers-reduced-motion:reduce){.tt * {transition:none!important}}

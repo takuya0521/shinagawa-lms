@@ -6,372 +6,107 @@
 @section('header-title', '時間割管理')
 
 @section('content')
-    <section class="space-y-6">
-        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
-
-            <a
-                href="{{ route('admin.timetable-slots.create') }}"
-                class="inline-flex shrink-0 items-center justify-center rounded-lg px-5 py-3 font-semibold
-                    lms-button-primary"
-            >
-                時間割を登録
-            </a>
+    @php
+    $context = ['academic_year'=>$selectedAcademicYear, 'grade'=>$selectedGrade, 'class_group_id'=>$selectedClassGroupId];
+    $allSlots = $weeklySlots->flatten(1);
+    $extended = $allSlots->contains(fn($slot) => $slot->period_no > 3 || $slot->day_of_week->value > 5);
+    $filtered = $keyword !== '' || $selectedDayOfWeek || $selectedStatus;
+    $list = !$showWeeklyGrid || request('view') === 'list' || $filtered;
+@endphp
+<section class="tt" id="tt">
+    <form class="tt-box" id="tt-filter" data-groups="{{ $groups->map(fn($g)=>[$g->academic_year,$g->grade->value,$g->class_group_id])->toJson() }}" action="{{ route('admin.timetable-slots.index') }}">
+        <div class="tt-row">
+            <label>年度<select name="academic_year" id="academic_year">
+                <option value="">すべて</option>
+                @foreach($academicYears as $year)
+                    <option value="{{ $year }}" @selected($selectedAcademicYear == $year)>{{ $year }}年度</option>
+                @endforeach
+            </select></label>
+            <label>学年<select name="grade" id="grade">
+                <option value="">すべて</option>
+                @foreach($grades as $grade)
+                    <option value="{{ $grade->value }}" @selected($selectedGrade == $grade->value)>{{ $grade->label() }}</option>
+                @endforeach
+            </select></label>
+            <label>クラス・時間帯<select name="class_group_id" id="class_group_id">
+                <option value="">すべて</option>
+                @foreach($classGroups as $group)
+                    <option value="{{ $group->id }}" @selected($selectedClassGroupId == $group->id)>{{ $group->class_name }}（{{ $group->class_code }}）</option>
+                @endforeach
+            </select></label>
+            <button type="button" class="tt-btn" id="tt-more" aria-expanded="{{ $filtered?'true':'false' }}">絞り込み ▾</button>
+            <a class="tt-btn tt-main" href="{{ route('admin.timetable-slots.create',$context) }}">＋ 時間割を登録</a>
         </div>
-
-        <div class="p-6 lms-panel">
-            <form
-                method="GET"
-                action="{{ route('admin.timetable-slots.index') }}"
-                class="space-y-4"
-            >
-                <div class="grid gap-4 lg:grid-cols-6">
-                    <div class="lg:col-span-2">
-                        <label
-                            for="keyword"
-                            class="block text-sm font-semibold lms-text-neutral-secondary"
-                        >
-                            キーワード
-                        </label>
-
-                        <input
-                            id="keyword"
-                            name="keyword"
-                            type="search"
-                            value="{{ $keyword }}"
-                            placeholder="授業名・科目・担当教員"
-                            class="mt-2 block w-full rounded-lg border px-3 py-2 lms-text-neutral-strong shadow-sm
-                                lms-focus-border focus:outline-none focus:ring-2 lms-focus-ring lms-form-control"
-                        >
-                    </div>
-
-                    <div>
-                        <label
-                            for="academic_year"
-                            class="block text-sm font-semibold lms-text-neutral-secondary"
-                        >
-                            年度
-                        </label>
-
-                        <select
-                            id="academic_year"
-                            name="academic_year"
-                            class="mt-2 block w-full rounded-lg border px-3 py-2 lms-text-neutral-strong shadow-sm
-                                lms-focus-border focus:outline-none focus:ring-2 lms-focus-ring lms-form-control"
-                        >
-                            <option value="">
-                                すべて
-                            </option>
-
-                            @foreach ($academicYears as $academicYear)
-                                <option
-                                    value="{{ $academicYear }}"
-                                    @selected(
-                                        (string) $selectedAcademicYear
-                                            === (string) $academicYear
-                                    )
-                                >
-                                    {{ $academicYear }}年度
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
-
-                    <div>
-                        <label
-                            for="grade"
-                            class="block text-sm font-semibold lms-text-neutral-secondary"
-                        >
-                            学年
-                        </label>
-
-                        <select
-                            id="grade"
-                            name="grade"
-                            class="mt-2 block w-full rounded-lg border px-3 py-2 lms-text-neutral-strong shadow-sm
-                                lms-focus-border focus:outline-none focus:ring-2 lms-focus-ring lms-form-control"
-                        >
-                            <option value="">
-                                すべて
-                            </option>
-
-                            @foreach ($grades as $grade)
-                                <option
-                                    value="{{ $grade->value }}"
-                                    @selected(
-                                        (string) $selectedGrade
-                                            === $grade->value
-                                    )
-                                >
-                                    {{ $grade->label() }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
-
-                    <div>
-                        <label
-                            for="day_of_week"
-                            class="block text-sm font-semibold lms-text-neutral-secondary"
-                        >
-                            曜日
-                        </label>
-
-                        <select
-                            id="day_of_week"
-                            name="day_of_week"
-                            class="mt-2 block w-full rounded-lg border px-3 py-2 lms-text-neutral-strong shadow-sm
-                                lms-focus-border focus:outline-none focus:ring-2 lms-focus-ring lms-form-control"
-                        >
-                            <option value="">
-                                すべて
-                            </option>
-
-                            @foreach ($daysOfWeek as $dayOfWeek)
-                                <option
-                                    value="{{ $dayOfWeek->value }}"
-                                    @selected(
-                                        (string) $selectedDayOfWeek
-                                            === (string) $dayOfWeek->value
-                                    )
-                                >
-                                    {{ $dayOfWeek->label() }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
-
-                    <div>
-                        <label
-                            for="status"
-                            class="block text-sm font-semibold lms-text-neutral-secondary"
-                        >
-                            状態
-                        </label>
-
-                        <select
-                            id="status"
-                            name="status"
-                            class="mt-2 block w-full rounded-lg border px-3 py-2 lms-text-neutral-strong shadow-sm
-                                lms-focus-border focus:outline-none focus:ring-2 lms-focus-ring lms-form-control"
-                        >
-                            <option value="">
-                                すべて
-                            </option>
-
-                            @foreach ($statuses as $status)
-                                <option
-                                    value="{{ $status->value }}"
-                                    @selected(
-                                        $selectedStatus
-                                            === $status->value
-                                    )
-                                >
-                                    {{ $status->label() }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
-                </div>
-
-                <div class="grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto_auto]">
-                    <div>
-                        <label
-                            for="class_group_id"
-                            class="block text-sm font-semibold lms-text-neutral-secondary"
-                        >
-                            クラス
-                        </label>
-
-                        <select
-                            id="class_group_id"
-                            name="class_group_id"
-                            class="mt-2 block w-full rounded-lg border px-3 py-2 lms-text-neutral-strong shadow-sm
-                                lms-focus-border focus:outline-none focus:ring-2 lms-focus-ring lms-form-control"
-                        >
-                            <option value="">
-                                すべて
-                            </option>
-
-                            @foreach ($classGroups as $classGroup)
-                                <option
-                                    value="{{ $classGroup->id }}"
-                                    @selected(
-                                        (string) $selectedClassGroupId
-                                            === (string) $classGroup->id
-                                    )
-                                >
-                                    {{ $classGroup->class_code }}
-                                    /
-                                    {{ $classGroup->class_name }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
-
-                    <div class="flex items-end">
-                        <button
-                            type="submit"
-                            class="inline-flex w-full items-center justify-center rounded-lg px-5 py-2.5 font-semibold
-                                lms-button-primary"
-                        >
-                            検索
-                        </button>
-                    </div>
-
-                    <div class="flex items-end">
-                        <a
-                            href="{{ route('admin.timetable-slots.index') }}"
-                            class="inline-flex w-full items-center justify-center rounded-lg border
-                                lms-border-neutral-default lms-bg-surface px-5 py-2.5 font-semibold
-                                lms-text-neutral-secondary lms-hover-bg-neutral-subtle"
-                        >
-                            クリア
-                        </a>
-                    </div>
-                </div>
-            </form>
-
-            <p class="mt-4 text-sm lms-text-neutral-muted">
-                年度・学年・クラスをすべて選択すると、週間時間割表も表示されます。
-            </p>
+        <input type="hidden" name="view" value="{{ request('view') === 'list' ? 'list' : 'week' }}">
+        <div class="tt-row" id="tt-extra" @if(!$filtered) hidden @endif>
+            <label>キーワード<input type="search" name="keyword" id="keyword" value="{{ $keyword }}" placeholder="授業名・科目・担当教員"></label>
+            <label>曜日<select id="day_of_week" name="day_of_week"><option value="">すべて</option>
+                @foreach($daysOfWeek as $day)
+                    <option value="{{ $day->value }}" @selected($selectedDayOfWeek == $day->value)>{{ $day->label() }}</option>
+                @endforeach
+            </select></label>
+            <label>状態<select id="status" name="status"><option value="">すべて</option>
+                @foreach($statuses as $status)
+                    <option value="{{ $status->value }}" @selected($selectedStatus == $status->value)>{{ $status->label() }}</option>
+                @endforeach
+            </select></label>
+            <button class="tt-btn tt-main">一覧で検索</button>
+            <a class="tt-btn" href="{{ route('admin.timetable-slots.index',$context) }}">クリア</a>
         </div>
-
-        @if ($showWeeklyGrid)
-            <div class="overflow-hidden lms-panel">
-                <div class="border-b lms-border-neutral-subtle px-6 py-5">
-                    <h2 class="text-lg font-bold lms-text-neutral-strong">
-                        週間時間割
-                    </h2>
-
-                    <p class="mt-1 text-sm lms-text-neutral-muted">
-                        {{ $selectedAcademicYear }}年度
-                        /
-                        {{ \App\Enums\Grade::from((string) $selectedGrade)->label() }}
-                        /
-                        {{ $classGroups->firstWhere('id', $selectedClassGroupId)?->class_name }}
-                    </p>
-                </div>
-
-                <div class="overflow-x-auto">
-                    <table class="min-w-[1100px] w-full table-fixed border-collapse lms-table">
-                        <thead class="lms-bg-neutral-subtle">
-                            <tr>
-                                <th
-                                    class="w-20 border-b border-r lms-border-neutral-subtle px-3 py-3 text-center
-                                        text-xs font-semibold lms-text-neutral-muted"
-                                >
-                                    時限
-                                </th>
-
-                                @foreach ($daysOfWeek as $dayOfWeek)
-                                    <th
-                                        class="border-b border-r lms-border-neutral-subtle px-3 py-3 text-center
-                                            text-xs font-semibold lms-text-neutral-muted last:border-r-0"
-                                    >
-                                        {{ $dayOfWeek->shortLabel() }}
-                                    </th>
-                                @endforeach
-                            </tr>
-                        </thead>
-
-                        <tbody>
-                            @foreach ($periods as $periodNo)
-                                <tr>
-                                    <th
-                                        class="border-b border-r lms-border-neutral-subtle lms-bg-neutral-subtle px-3
-                                            py-4 text-center text-sm font-bold lms-text-neutral-secondary"
-                                    >
-                                        {{ $periodNo }}限
-                                    </th>
-
-                                    @foreach ($daysOfWeek as $dayOfWeek)
-                                        @php
-                                            $cellKey = sprintf(
-                                                '%d-%d',
-                                                $periodNo,
-                                                $dayOfWeek->value,
-                                            );
-
-                                            $cellSlots = $weeklySlots->get(
-                                                $cellKey,
-                                                collect(),
-                                            );
-                                        @endphp
-
-                                        <td
-                                            class="h-32 border-b border-r lms-border-neutral-subtle p-2 align-top
-                                                last:border-r-0"
-                                        >
-                                            @forelse ($cellSlots as $slot)
-                                                <a
-                                                    href="{{ route(
-                                                        'admin.timetable-slots.edit',
-                                                        $slot,
-                                                    ) }}"
-                                                    class="mb-2 block rounded-lg border lms-border-neutral-subtle
-                                                        lms-bg-neutral-subtle p-3 lms-hover-border-neutral-strong
-                                                        lms-hover-bg-surface"
-                                                >
-                                                    <div class="text-sm font-bold lms-text-neutral-strong">
-                                                        {{ $slot->course->course_name }}
-                                                    </div>
-
-                                                    <div class="mt-1 text-xs lms-text-neutral-muted">
-                                                        {{ $slot->course->subject->subject_name }}
-                                                    </div>
-
-                                                    @if ($slot->course->teacher !== null)
-                                                        <div class="mt-1 text-xs lms-text-neutral-muted">
-                                                            {{ $slot->course->teacher->user->name }}
-                                                        </div>
-                                                    @endif
-
-                                                    @if (
-                                                        $slot->start_time !== null
-                                                        && $slot->end_time !== null
-                                                    )
-                                                        <div class="mt-2 text-xs font-medium lms-text-neutral-subtle">
-                                                            {{ substr($slot->start_time, 0, 5) }}
-                                                            ～
-                                                            {{ substr($slot->end_time, 0, 5) }}
-                                                        </div>
-                                                    @endif
-
-                                                    @if ($slot->status === \App\Enums\MasterStatus::Inactive)
-                                                        <span
-                                                            class="mt-2 inline-flex whitespace-nowrap rounded-full
-                                                                lms-bg-neutral-disabled px-2 py-0.5 text-xs
-                                                                font-semibold lms-text-neutral-secondary"
-                                                        >
-                                                            無効
-                                                        </span>
-                                                    @endif
-                                                </a>
-                                            @empty
-                                                <a
-                                                    href="{{ route('admin.timetable-slots.create', [
-                                                        'day_of_week' => $dayOfWeek->value,
-                                                        'period_no' => $periodNo,
-                                                    ]) }}"
-                                                    class="flex h-full min-h-24 items-center justify-center rounded-lg
-                                                        border border-dashed lms-border-neutral-default text-sm
-                                                        font-semibold lms-text-neutral-disabled
-                                                        lms-hover-border-neutral-emphasis lms-hover-text-neutral-subtle"
-                                                >
-                                                    未登録
-                                                </a>
-                                            @endforelse
-                                        </td>
-                                    @endforeach
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
+        <noscript><button>表示</button></noscript>
+    </form>
+    <div class="tt-box">
+        <div class="tt-actions">
+            <a class="tt-btn" @if(!$list) aria-current="page" @endif href="{{ route('admin.timetable-slots.index',$showWeeklyGrid?$context:[]) }}">週間時間割</a>
+            <a class="tt-btn" @if($list) aria-current="page" @endif href="{{ route('admin.timetable-slots.index',[...$context,'view'=>'list']) }}">一覧表示</a>
+            @if(!$list)
+                <button id="tt-wide" class="tt-btn" aria-expanded="{{ $extended?'true':'false' }}" @disabled($extended)>土日・4〜6限を表示</button>
+                <small>{{ $weeklySlots->count() }} コマ登録済み</small>
+            @else
+                <a class="tt-btn" href="{{ route('admin.timetable-slots.index',['view'=>'list']) }}">全クラス</a>
+                <small>{{ $timetableSlots->total() }} 件</small>
+            @endif
+        </div>
+        @if(!$list)
+            <div class="tt-days">
+                @foreach($daysOfWeek as $day)
+                    <button class="tt-btn" data-pick="{{ $day->value }}" @if($day->value>5) data-extra @endif>{{ $day->shortLabel() }}</button>
+                @endforeach
             </div>
+            <div class="tt-grid {{ $extended?'wide':'' }}">
+                <strong>時限</strong>
+                @foreach($daysOfWeek as $day)
+                    <strong @if($day->value>5) data-extra @endif>{{ $day->shortLabel() }}</strong>
+                @endforeach
+                @foreach($periods as $period)
+                    <b @if($period>3) data-extra @endif>{{ $period }}限</b>
+                    @foreach($daysOfWeek as $day)
+                        @php
+                            $pos = ['day_of_week'=>$day->value,'period_no'=>$period];
+                            $slots = $weeklySlots->get($period.'-'.$day->value,collect());
+                        @endphp
+                        <div class="tt-cell" data-day="{{ $day->value }}" @if($day->value>5 || $period>3) data-extra @endif>
+                            @forelse($slots as $slot)
+                                <a class="tt-slot" draggable="true" href="{{ route('admin.timetable-slots.edit',[$slot,...$context]) }}">
+                                    <small>{{ $slot->course->subject->subject_name }} {{ $slot->status->value==='inactive'?'（無効）':'' }}</small>
+                                    <b>{{ $slot->course->course_name }}</b>
+                                    <small>{{ $slot->course->teacher?->user?->name ?? '担当未設定' }}</small>
+                                    @if($slot->start_time && $slot->end_time)
+                                        <small>{{ substr($slot->start_time,0,5) }}–{{ substr($slot->end_time,0,5) }}</small>
+                                    @endif
+                                </a>
+                            @empty
+                                <a class="tt-empty" aria-label="{{ $day->label() }} {{ $period }}限に登録" href="{{ route('admin.timetable-slots.create',[...$context,...$pos]) }}">＋</a>
+                            @endforelse
+                        </div>
+                    @endforeach
+                @endforeach
+            </div>
+            <p class="tt-note">＋ で登録、授業を選んで編集できます。空きコマにドラッグすると移動先を確認してから保存できます。</p>
         @endif
-
-        <div class="overflow-hidden lms-panel">
+    </div>
+    @if($list)
+        <div id="tt-list" class="overflow-hidden lms-panel">
             <div class="border-b lms-border-neutral-subtle px-6 py-5">
                 <h2 class="text-lg font-bold lms-text-neutral-strong">
                     時間割一覧
@@ -522,7 +257,7 @@
                                     <a
                                         href="{{ route(
                                             'admin.timetable-slots.edit',
-                                            $timetableSlot,
+                                            ['timetableSlot'=>$timetableSlot,...$context,'view'=>'list'],
                                         ) }}"
                                         class="font-semibold lms-link-primary"
                                     >
@@ -550,5 +285,6 @@
                 </div>
             @endif
         </div>
-    </section>
+    @endif
+</section>
 @endsection

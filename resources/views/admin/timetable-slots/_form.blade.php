@@ -47,258 +47,89 @@
             ? $timetableSlot->status->value
             : \App\Enums\MasterStatus::Active->value,
     );
+    $back = [];
+    foreach (['academic_year','grade','class_group_id','view'] as $key) {
+        $value = old($key, request()->query($key));
+        if (is_scalar($value)) $back[$key] = (string) $value;
+    }
+    $moving = $editing && !$errors->any() && request()->integer('move_day') >= 1 && request()->integer('move_day') <= 7
+        && request()->integer('move_period') >= 1 && request()->integer('move_period') <= 6;
+    if ($moving) {
+        $selectedDayOfWeek = (string) request()->integer('move_day');
+        $selectedPeriodNo = (string) request()->integer('move_period');
+    }
 @endphp
-
-<div class="space-y-6">
-    <div>
-        <label
-            for="course_id"
-            class="block text-sm font-semibold lms-text-neutral-secondary"
-        >
-            授業
-            <span class="lms-text-danger">*</span>
-        </label>
-
-        <select
-            id="course_id"
-            name="course_id"
-            class="mt-2 block w-full rounded-lg border px-3 py-2 lms-text-neutral-strong shadow-sm lms-focus-border
-                focus:outline-none focus:ring-2 lms-focus-ring lms-form-control"
-            required
-        >
-            <option value="">
-                選択してください
-            </option>
-
-            @foreach ($courses as $course)
-                <option
-                    value="{{ $course->id }}"
-                    @selected(
-                        $selectedCourseIdValue
-                            === (string) $course->id
-                    )
-                >
-                    {{ $course->academic_year }}年度
-                    /
-                    {{ $course->grade->label() }}
-                    /
-                    {{ $course->classGroup->class_code }}
-                    /
-                    {{ $course->course_name }}
-                    （{{ $course->subject->subject_name }}）
-
-                    @if ($course->teacher !== null)
-                        /
-                        {{ $course->teacher->user->name }}
-                    @endif
-
-                    @if ($course->status === \App\Enums\MasterStatus::Inactive)
-                        （無効）
-                    @endif
-                </option>
-            @endforeach
-        </select>
-
-        <p class="mt-2 text-sm lms-text-neutral-muted">
-            授業管理で登録済みの年度・学年・クラス・科目・担当教員が使用されます。
-        </p>
-
-        @error('course_id')
-            <p class="mt-2 text-sm lms-text-danger">
-                {{ $message }}
-            </p>
-        @enderror
-    </div>
-
-    <div class="grid gap-6 md:grid-cols-2">
-        <div>
-            <label
-                for="day_of_week"
-                class="block text-sm font-semibold lms-text-neutral-secondary"
-            >
-                曜日
-                <span class="lms-text-danger">*</span>
-            </label>
-
-            <select
-                id="day_of_week"
-                name="day_of_week"
-                class="mt-2 block w-full rounded-lg border px-3 py-2 lms-text-neutral-strong shadow-sm lms-focus-border
-                    focus:outline-none focus:ring-2 lms-focus-ring lms-form-control"
-                required
-            >
-                <option value="">
-                    選択してください
-                </option>
-
-                @foreach ($daysOfWeek as $dayOfWeek)
-                    <option
-                        value="{{ $dayOfWeek->value }}"
-                        @selected(
-                            $selectedDayOfWeek
-                                === (string) $dayOfWeek->value
-                        )
-                    >
-                        {{ $dayOfWeek->label() }}
+@foreach($back as $key=>$value)
+    <input type="hidden" name="{{ $key }}" value="{{ $value }}">
+@endforeach
+<div class="tt tt-edit" id="tt-edit" data-source-period="{{ $moving ? $timetableSlot->period_no : 0 }}">
+    @if($editing)
+        <div class="tt-before">
+            <small>変更前</small>
+            <b>{{ $timetableSlot->day_of_week->label() }}　{{ $timetableSlot->period_no }}限　{{ $timetableSlot->course->course_name }}</b>
+            <span>{{ $timetableSlot->course->academic_year }}年度 ／ {{ $timetableSlot->course->grade->label() }} ／ {{ $timetableSlot->course->classGroup->class_name }} ／ {{ $timetableSlot->course->teacher?->user?->name ?? '担当未設定' }}</span>
+            <small>{{ $timetableSlot->start_time ? substr($timetableSlot->start_time,0,5).'–'.substr($timetableSlot->end_time,0,5) : '時刻未設定' }}　{{ $timetableSlot->status->label() }}</small>
+        </div>
+    @endif
+    <div class="tt-fields">
+        <label>授業を検索<input type="search" id="tt-find" placeholder="授業名・教員名・クラス"></label>
+        <label>授業（必須）
+            <select id="course_id" name="course_id" required>
+                <option value="">選択してください</option>
+                @foreach($courses as $course)
+                    <option value="{{ $course->id }}" @selected($selectedCourseIdValue === (string)$course->id)
+                        data-group="{{ $course->academic_year }}-{{ $course->grade->value }}-{{ $course->class_group_id }}"
+                        data-name="{{ $course->course_name }}"
+                        data-info="{{ $course->academic_year }}年度 ／ {{ $course->grade->label() }} ／ {{ $course->classGroup->class_name }} ／ {{ $course->teacher?->user?->name ?? '担当未設定' }}">
+                        {{ $course->course_name }} ／ {{ $course->academic_year }}年度 ／ {{ $course->grade->label() }} ／ {{ $course->classGroup->class_name }}（{{ $course->classGroup->class_code }}） ／ {{ $course->subject->subject_name }} ／ {{ $course->teacher?->user?->name }} {{ $course->status->value==='inactive'?'（無効）':'' }}
                     </option>
                 @endforeach
             </select>
-
-            @error('day_of_week')
-                <p class="mt-2 text-sm lms-text-danger">
-                    {{ $message }}
-                </p>
-            @enderror
-        </div>
-
-        <div>
-            <label
-                for="period_no"
-                class="block text-sm font-semibold lms-text-neutral-secondary"
-            >
-                時限
-                <span class="lms-text-danger">*</span>
-            </label>
-
-            <select
-                id="period_no"
-                name="period_no"
-                class="mt-2 block w-full rounded-lg border px-3 py-2 lms-text-neutral-strong shadow-sm lms-focus-border
-                    focus:outline-none focus:ring-2 lms-focus-ring lms-form-control"
-                required
-            >
-                <option value="">
-                    選択してください
-                </option>
-
-                @foreach ($periods as $periodNo)
-                    <option
-                        value="{{ $periodNo }}"
-                        @selected(
-                            $selectedPeriodNo
-                                === (string) $periodNo
-                        )
-                    >
-                        {{ $periodNo }}時限
-                    </option>
-                @endforeach
-            </select>
-
-            @error('period_no')
-                <p class="mt-2 text-sm lms-text-danger">
-                    {{ $message }}
-                </p>
-            @enderror
-        </div>
-    </div>
-
-    <div class="grid gap-6 md:grid-cols-2">
-        <div>
-            <label
-                for="start_time"
-                class="block text-sm font-semibold lms-text-neutral-secondary"
-            >
-                開始時刻
-            </label>
-
-            <input
-                id="start_time"
-                name="start_time"
-                type="time"
-                value="{{ is_string($selectedStartTime) ? $selectedStartTime : '' }}"
-                class="mt-2 block w-full rounded-lg border px-3 py-2 lms-text-neutral-strong shadow-sm lms-focus-border
-                    focus:outline-none focus:ring-2 lms-focus-ring lms-form-control"
-            >
-
-            @error('start_time')
-                <p class="mt-2 text-sm lms-text-danger">
-                    {{ $message }}
-                </p>
-            @enderror
-        </div>
-
-        <div>
-            <label
-                for="end_time"
-                class="block text-sm font-semibold lms-text-neutral-secondary"
-            >
-                終了時刻
-            </label>
-
-            <input
-                id="end_time"
-                name="end_time"
-                type="time"
-                value="{{ is_string($selectedEndTime) ? $selectedEndTime : '' }}"
-                class="mt-2 block w-full rounded-lg border px-3 py-2 lms-text-neutral-strong shadow-sm lms-focus-border
-                    focus:outline-none focus:ring-2 lms-focus-ring lms-form-control"
-            >
-
-            @error('end_time')
-                <p class="mt-2 text-sm lms-text-danger">
-                    {{ $message }}
-                </p>
-            @enderror
-        </div>
-    </div>
-
-    <p class="text-sm lms-text-neutral-muted">
-        時刻を設定する場合は、開始時刻と終了時刻の両方を入力してください。
-    </p>
-
-    <div>
-        <label
-            for="status"
-            class="block text-sm font-semibold lms-text-neutral-secondary"
-        >
-            状態
-            <span class="lms-text-danger">*</span>
         </label>
-
-        <select
-            id="status"
-            name="status"
-            class="mt-2 block w-full rounded-lg border px-3 py-2 lms-text-neutral-strong shadow-sm lms-focus-border
-                focus:outline-none focus:ring-2 lms-focus-ring lms-form-control"
-            required
-        >
-            @foreach ($statuses as $status)
-                <option
-                    value="{{ $status->value }}"
-                    @selected(
-                        $selectedStatus === $status->value
-                    )
-                >
-                    {{ $status->label() }}
-                </option>
+    </div>
+    <label id="tt-limit" hidden><input type="checkbox" id="tt-match"> 選択した年度・学年・クラスの授業のみ</label>
+    <small id="tt-results" role="status"></small>
+    @error('course_id') <p class="lms-text-danger">{{ $message }}</p> @enderror
+    <div class="tt-fields">
+        <label>曜日（必須）<select id="day_of_week" name="day_of_week" required>
+            <option value="">選択してください</option>
+            @foreach($daysOfWeek as $day)
+                <option value="{{ $day->value }}" @selected($selectedDayOfWeek == $day->value)>{{ $day->label() }}</option>
             @endforeach
-        </select>
-
-        @error('status')
-            <p class="mt-2 text-sm lms-text-danger">
-                {{ $message }}
-            </p>
-        @enderror
+        </select></label>
+        <label>時限（必須）<select id="period_no" name="period_no" required>
+            <option value="">選択してください</option>
+            @foreach($periods as $period)
+                <option value="{{ $period }}" @selected($selectedPeriodNo == $period)>{{ $period }}時限</option>
+            @endforeach
+        </select></label>
     </div>
-
-    <div class="rounded-lg border lms-border-warning lms-bg-warning-soft px-4 py-3 text-sm lms-text-warning-strong">
-        有効な時間割では、同じクラスまたは同じ担当教員の同一曜日・時限への重複登録はできません。
+    @error('day_of_week') <p class="lms-text-danger">{{ $message }}</p> @enderror
+    @error('period_no') <p class="lms-text-danger">{{ $message }}</p> @enderror
+    <div class="tt-actions">
+        <b>授業時間</b>
+        <button class="tt-btn" type="button" data-clock="0">午前の部</button>
+        <button class="tt-btn" type="button" data-clock="1">午後の部</button>
     </div>
-
-    <div class="flex flex-col-reverse gap-3 border-t lms-border-neutral-subtle pt-6 sm:flex-row sm:justify-end">
-        <a
-            href="{{ route('admin.timetable-slots.index') }}"
-            class="inline-flex items-center justify-center rounded-lg border lms-border-neutral-default lms-bg-surface
-                px-5 py-3 font-semibold lms-text-neutral-secondary lms-hover-bg-neutral-subtle"
-        >
-            キャンセル
-        </a>
-
-        <button
-            type="submit"
-            class="inline-flex items-center justify-center rounded-lg px-5 py-3 font-semibold lms-button-primary"
-        >
-            {{ $editing ? '更新する' : '登録する' }}
-        </button>
+    <div class="tt-fields">
+        <label>開始時刻<input id="start_time" name="start_time" type="time" value="{{ is_string($selectedStartTime)?$selectedStartTime:'' }}"></label>
+        <label>終了時刻<input id="end_time" name="end_time" type="time" value="{{ is_string($selectedEndTime)?$selectedEndTime:'' }}"></label>
+    </div>
+    <small>1〜3限は午前・午後を選ぶと標準時刻が入ります。手入力する場合は開始・終了の両方を指定してください。</small>
+    @error('start_time') <p class="lms-text-danger">{{ $message }}</p> @enderror
+    @error('end_time') <p class="lms-text-danger">{{ $message }}</p> @enderror
+    <label>状態（必須）<select id="status" name="status" required>
+        @foreach($statuses as $status)
+            <option value="{{ $status->value }}" @selected($selectedStatus === $status->value)>{{ $status->label() }}</option>
+        @endforeach
+    </select></label>
+    @error('status') <p class="lms-text-danger">{{ $message }}</p> @enderror
+    <div class="tt-before tt-after" aria-live="polite">
+        <small>保存内容</small><b id="tt-preview"></b><span id="tt-info"></span>
+    </div>
+    <div class="tt-actions">
+        <button type="reset" class="tt-btn" id="tt-revert">入力を戻す</button>
+        <a class="tt-btn" href="{{ route('admin.timetable-slots.index',$back) }}">キャンセル</a>
+        <button type="submit" class="tt-btn tt-main">{{ $editing?'更新する':'登録する' }}</button>
     </div>
 </div>

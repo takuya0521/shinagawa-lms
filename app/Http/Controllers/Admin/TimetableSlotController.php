@@ -51,6 +51,23 @@ final class TimetableSlotController extends Controller
             (string) $request->query('status', ''),
         );
 
+        $groups = \App\Models\Course::query()
+            ->select('academic_year', 'grade', 'class_group_id')
+            ->distinct()->orderByDesc('academic_year')->orderBy('grade')->orderBy('class_group_id')->get();
+
+        if ($request->query() === []) {
+            $year = now()->month < 4 ? now()->year - 1 : now()->year;
+            $first = \App\Models\Course::query()->whereHas('timetableSlots')
+                ->orderByRaw('CASE WHEN academic_year = ? THEN 0 ELSE 1 END', [$year])
+                ->orderByDesc('academic_year')->orderBy('grade')->orderBy('class_group_id')->first()
+                ?? $groups->firstWhere('academic_year', $year) ?? $groups->first();
+            if ($first) {
+                $academicYear = (int) $first->academic_year;
+                $grade = $first->grade;
+                $classGroupId = (int) $first->class_group_id;
+            }
+        }
+
         $data = $timetableSlotIndexDataQuery->execute(
             keyword: $keyword,
             academicYear: $academicYear,
@@ -60,7 +77,7 @@ final class TimetableSlotController extends Controller
             status: $status,
         );
 
-        return view('admin.timetable-slots.index', $data->toViewData());
+        return view('admin.timetable-slots.index', [...$data->toViewData(), 'groups' => $groups]);
     }
 
     /**
@@ -116,7 +133,7 @@ final class TimetableSlotController extends Controller
         );
 
         return redirect()
-            ->route('admin.timetable-slots.index')
+            ->route('admin.timetable-slots.index', $request->only(['academic_year', 'grade', 'class_group_id', 'view']))
             ->with('status', '時間割を登録しました。');
     }
 
@@ -168,7 +185,7 @@ final class TimetableSlotController extends Controller
         );
 
         return redirect()
-            ->route('admin.timetable-slots.index')
+            ->route('admin.timetable-slots.index', $request->only(['academic_year', 'grade', 'class_group_id', 'view']))
             ->with('status', '時間割を更新しました。');
     }
 

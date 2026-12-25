@@ -755,4 +755,18 @@ final class TimetableSlotManagementTest extends TestCase
             'status' => UserStatus::Active,
         ]);
     }
+
+    public function test_week_and_list_links_and_move_preview(): void
+    {
+        $this->actingAs($this->createUser(UserRole::Admin));
+        $slot = TimetableSlot::factory()->create(['day_of_week' => DayOfWeek::Monday, 'period_no' => 1]);
+        $this->get(route('admin.timetable-slots.index'))->assertOk()
+            ->assertSee('tt-slot', false)->assertSee('tt-empty', false);
+        $this->get(route('admin.timetable-slots.index', ['view' => 'list']))->assertOk()
+            ->assertSee('tt-list', false)->assertSeeText($slot->course->course_name);
+        $this->get(route('admin.timetable-slots.edit', [$slot, 'move_day' => 2, 'move_period' => 3]))
+            ->assertOk()->assertSeeText('変更前')->assertSeeText('保存内容')
+            ->assertSee('value="3" selected>3時限', false);
+        $this->assertSame(1, $slot->fresh()->period_no);
+    }
 }
