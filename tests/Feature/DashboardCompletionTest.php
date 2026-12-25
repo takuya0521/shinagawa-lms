@@ -59,8 +59,8 @@ final class DashboardCompletionTest extends TestCase
             'role' => UserRole::Admin,
             'status' => UserStatus::Active,
         ]);
-        [$course] = $this->courseContext();
-        TimetableSlot::factory()->create([
+        [$course, , $student] = $this->courseContext();
+        $slot = TimetableSlot::factory()->create([
             'course_id' => $course->id,
             'day_of_week' => DayOfWeek::Monday,
             'period_no' => 1,
@@ -85,6 +85,21 @@ final class DashboardCompletionTest extends TestCase
             ->assertSeeText('未確定評価')
             ->assertSeeText($course->course_name)
             ->assertSeeText($announcement->title);
+
+        $headers = ['X-LMS-Panel' => 'attendance'];
+        $this->get(route('admin.attendance.edit', [
+            'timetable_slot_id' => $slot->id,
+            'lesson_date' => '2026-07-27',
+        ]), $headers)->assertOk()->assertSeeText($student->student_name)->assertSee('data-present', false);
+        $url = route('admin.attendance.update', LessonSession::sole());
+        $this->putJson($url, ['records' => []], $headers)->assertUnprocessable();
+        $this->putJson($url, ['records' => [[
+            'student_id' => $student->id,
+            'attendance_status' => 'present',
+            'note' => '確認済み',
+        ]]], $headers)->assertOk()->assertJsonPath('saved', 1);
+        $this->assertDatabaseHas('attendance_records', ['student_id' => $student->id, 'note' => '確認済み']);
+        $this->get(route('admin.dashboard'))->assertOk()->assertSeeText('100%');
     }
 
     /**

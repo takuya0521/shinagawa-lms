@@ -6,6 +6,7 @@ import tailwindcss from '@tailwindcss/vite';
 const standalonePageStyles = [
     'resources/css/pages/auth/login.css',
     'resources/css/pages/dashboard/student.css',
+    'resources/css/pages/dashboard/admin.css',
     'resources/css/pages/errors/403.css',
     'resources/css/pages/errors/404.css',
     'resources/css/pages/errors/419.css',
@@ -22,6 +23,7 @@ export default defineConfig({
                 'resources/css/layouts/authenticated-bundle.css',
                 ...standalonePageStyles,
                 'resources/js/app.js',
+                'resources/js/admin-day.js',
                 'resources/js/google-workspace.js',
             ],
             refresh: true,
