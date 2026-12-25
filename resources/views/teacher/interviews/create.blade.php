@@ -12,7 +12,7 @@
                 <h1 class="text-2xl font-bold lms-text-neutral-strong">面談記録登録</h1>
             </div>
 
-            <form method="POST" action="{{ route('teacher.interviews.store') }}" class="mt-6">
+            <form data-registration-review method="POST" action="{{ route('teacher.interviews.store') }}" class="mt-6">
                 @csrf
                 @include('teacher.interviews._form')
             </form>

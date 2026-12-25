@@ -8,7 +8,7 @@
 @section('content')
     <section class="mx-auto max-w-5xl p-6 lms-panel">
 
-        <form method="POST" action="{{ route('admin.announcements.store') }}" class="">
+        <form data-registration-review method="POST" action="{{ route('admin.announcements.store') }}" class="">
             @csrf
             @include('admin.announcements._form')
         </form>

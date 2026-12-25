@@ -107,3 +107,11 @@
     :is(#tt-confirm,#edit-confirm) footer button {flex:1;font-size:15px;padding:8px 4px}
     :is(#tt-confirm,#edit-confirm) p {font-size:15px}
 }
+
+#edit-confirm.registration-review thead th:first-child {background:var(--old);color:var(--blue)}
+#edit-confirm.registration-review tbody th {background:var(--head);font-weight:600}
+#edit-confirm.registration-review tbody td {color:var(--text)}
+#edit-confirm.registration-review th:first-child {width:32%}
+@media(max-width:550px) {
+    #edit-confirm.registration-review th:first-child {width:35%}
+}

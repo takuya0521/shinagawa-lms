@@ -7,7 +7,7 @@
 
 @section('content')
     <section class="mx-auto max-w-5xl p-6 lms-panel">
-        <form method="POST" action="{{ route('admin.external-links.store') }}" class="">
+        <form data-registration-review method="POST" action="{{ route('admin.external-links.store') }}" class="">
             @csrf
             @include('admin.external-links._form')
         </form>

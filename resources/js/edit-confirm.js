@@ -86,8 +86,41 @@ async function baseline(form) {
     return match;
 }
 
+function registrationRows(form) {
+    const rows = [];
+    const add = (name, after) => rows.push({name, after});
+    const scope = form.elements.namedItem('scope_type')?.value;
+    for (const el of fields(form)) {
+        if (el.matches(':disabled') || el.closest('[hidden]')) continue;
+        if (/password/i.test(el.name) || el.type === 'password') {
+            if (el.name === 'password') add('パスワード', el.value ? '入力済み' : '未入力');
+            continue;
+        }
+        if (el.name.endsWith('_scope_id') && el.name !== scope + '_scope_id') continue;
+        if (el.name === 'target_values[]') continue;
+        if (el.name === 'is_important') {
+            add('重要なお知らせ', el.checked ? '表示する' : '表示しない');
+            continue;
+        }
+        if (el.name === 'course_id' && el.selectedOptions?.[0]?.dataset.info) {
+            const course = el.selectedOptions[0].dataset;
+            add('授業', course.name);
+            add('クラス', course.class);
+            add('担当教員', course.teacher);
+            continue;
+        }
+        const value = display(el, false);
+        add(fieldLabel(el), el.type === 'datetime-local' ? value.replace('T', ' ') : value);
+    }
+    const targets = Array.from(form.querySelectorAll('[name="target_values[]"]:enabled'));
+    if (targets.length) add('公開対象', targets.filter(el => el.checked).map(fieldLabel).join('、'));
+    return rows;
+}
+
 function review(form, submitter, original) {
-    const rows = compare(form, original);
+    const creating = form.hasAttribute('data-registration-review');
+    const readRows = () => creating ? registrationRows(form) : compare(form, original);
+    const rows = readRows();
     const dialog = document.createElement('dialog');
     dialog.id = 'edit-confirm';
     dialog.setAttribute('aria-labelledby','edit-confirm-title');
@@ -100,6 +133,14 @@ function review(form, submitter, original) {
     const changes = rows.filter(row => row.changed);
     const summary = dialog.querySelector('p');
     summary.textContent = changes.length ? changes.length + '項目が変わります。変更後の内容をご確認ください。' : '変更された項目はありません。';
+    if (creating) {
+        dialog.className = 'registration-review';
+        dialog.querySelector('h2').textContent = '登録内容の確認';
+        summary.textContent = '内容をご確認のうえ、「この内容で登録」を押してください。';
+        dialog.querySelector('table').setAttribute('aria-label', '登録内容');
+        dialog.querySelector('thead tr').deleteCell(1);
+        dialog.querySelector('thead th:last-child').textContent = '登録内容';
+    }
     const body = dialog.querySelector('tbody');
     const bulk = form.querySelector('[name^="records["],[name^="evaluations["]');
     const visible = bulk && changes.length ? changes : rows;
@@ -109,7 +150,7 @@ function review(form, submitter, original) {
         th.scope = 'row';
         th.textContent = item.name;
         row.append(th);
-        row.insertCell().textContent = item.before || '未設定';
+        if (!creating) row.insertCell().textContent = item.before || '未設定';
         row.insertCell().textContent = item.after || '未設定';
         if (item.changed) {
             row.className = 'changed';
@@ -118,12 +159,16 @@ function review(form, submitter, original) {
     }
     const [back, save] = dialog.querySelectorAll('button');
     back.onclick = () => dialog.close();
-    save.disabled = !changes.length;
+    if (creating) {
+        back.textContent = '入力に戻る';
+        save.textContent = 'この内容で登録';
+    }
+    save.disabled = !creating && !changes.length;
     save.onclick = () => {
         save.disabled = true;
         dialog.close();
         // Autofill or a background refresh can change values while the dialog is open.
-        if (JSON.stringify(rows) !== JSON.stringify(compare(form, original))) {
+        if (JSON.stringify(rows) !== JSON.stringify(readRows())) {
             dialog.remove();
             review(form, submitter, original);
             return;
@@ -139,17 +184,18 @@ function review(form, submitter, original) {
 let loading = false;
 document.addEventListener('submit', async event => {
     const form = event.target;
-    if (!['PUT','PATCH'].includes(form.elements?._method?.value) ||
-        form.querySelector('#tt-edit') || approved.has(form)) return;
+    const creating = form.hasAttribute('data-registration-review');
+    const editing = ['PUT','PATCH'].includes(form.elements?._method?.value) && !form.querySelector('#tt-edit');
+    if ((!creating && !editing) || approved.has(form)) return;
     event.preventDefault();
     event.stopImmediatePropagation();
     if (loading || document.getElementById('edit-confirm')) return;
     loading = true;
     try {
-        const original = await baseline(form);
+        const original = creating ? form : await baseline(form);
         if (form.isConnected) review(form,event.submitter,original);
     } catch {
-        window.alert('変更前の情報を確認できません。入力内容を控えてから画面を再読み込みしてください。');
+        window.alert(creating ? '登録内容を表示できません。入力内容を確認してください。' : '変更前の情報を確認できません。入力内容を控えてから画面を再読み込みしてください。');
     } finally {
         loading = false;
     }

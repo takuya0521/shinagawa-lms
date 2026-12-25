@@ -8,7 +8,7 @@
 @section('content')
     <div class="mx-auto max-w-4xl">
 
-        <form
+        <form data-registration-review
             method="POST"
             action="{{ route('admin.users.store') }}"
             class=" p-6 lms-panel"
