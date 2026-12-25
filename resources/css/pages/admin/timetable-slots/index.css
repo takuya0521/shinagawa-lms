@@ -50,3 +50,29 @@
     .tt-edit #tt-revert {margin:0}
 }
 @media(prefers-reduced-motion:reduce){.tt * {transition:none!important}}
+
+#tt-confirm {
+    margin:auto;width:min(690px,94vw);max-width:94vw;max-height:90dvh;
+    background:var(--lms-surface);color:var(--ink);border:1px solid var(--line);
+    padding:0;border-radius:18px;box-shadow:0 20px 70px #20102733;
+}
+#tt-confirm[open] {display:flex;flex-direction:column}
+#tt-confirm::backdrop {background:#211b3266}
+#tt-confirm header {padding:22px 24px 16px}
+#tt-confirm h2 {font-size:20px;font-weight:700}
+#tt-confirm p {margin-top:5px;font-size:13px;color:var(--muted)}
+#tt-confirm .tt-scroll {overflow:auto;margin:0 22px;overscroll-behavior:contain}
+#tt-confirm table {table-layout:fixed;border-collapse:collapse;width:100%;font-size:14px}
+#tt-confirm :is(th,td) {padding:10px;text-align:left;vertical-align:middle;white-space:normal;overflow-wrap:anywhere;border-bottom:1px solid var(--line)}
+#tt-confirm thead th {position:sticky;top:0;background:var(--lms-surface)}
+#tt-confirm th:first-child {width:21%;font-size:13px}
+#tt-confirm thead th:nth-child(2) {background:var(--ice)}
+#tt-confirm thead th:last-child,#tt-confirm .changed td:last-child {background:var(--soft);color:var(--rose);font-weight:700}
+#tt-confirm .changed span {display:block;width:fit-content;color:var(--rose);font-size:11px}
+#tt-confirm footer {display:flex;justify-content:flex-end;gap:10px;padding:18px 22px}
+@media(max-width:550px) {
+    #tt-confirm header,#tt-confirm footer {padding:14px}
+    #tt-confirm .tt-scroll {margin:0 10px}
+    #tt-confirm :is(th,td) {padding:8px 5px;font-size:13px}
+    #tt-confirm footer button {flex:1}
+}

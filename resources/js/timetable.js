@@ -128,4 +128,57 @@ if (editor) {
         });
     };
     search();
+
+    const modal = byId('tt-confirm');
+    if (modal) {
+        const original = modal.dataset;
+        const before = choices.find(opt => opt.value === original.course).dataset;
+        const apply = byId('tt-save');
+        const trigger = editor.querySelector('[type=submit]');
+        let confirmed = false;
+        form.addEventListener('submit', event => {
+            if (confirmed) return;
+            event.preventDefault();
+            const after = course.selectedOptions[0].dataset;
+            const rows = [
+                ['授業', before.name, after.name, original.course !== course.value],
+                ['クラス', before.class, after.class],
+                ['担当教員', before.teacher, after.teacher],
+                ['曜日', original.day, label('day_of_week')],
+                ['時限', original.period, label('period_no')],
+                ['開始時刻', original.start, start.value],
+                ['終了時刻', original.end, end.value],
+                ['状態', original.status, label('status')],
+            ];
+            const body = modal.querySelector('tbody');
+            body.replaceChildren();
+            let changes = 0;
+            for (const [field, oldValue, newValue, changed = oldValue !== newValue] of rows) {
+                const row = body.insertRow();
+                const header = document.createElement('th');
+                header.scope = 'row';
+                header.textContent = field;
+                row.append(header);
+                row.insertCell().textContent = oldValue || '未設定';
+                row.insertCell().textContent = newValue || '未設定';
+                if (changed) {
+                    changes++;
+                    row.className = 'changed';
+                    header.append(Object.assign(document.createElement('span'), {textContent:'変更'}));
+                }
+            }
+            byId('tt-summary').textContent = changes ? changes + '項目が変わります。変更後の内容をご確認ください。' : '変更された項目はありません。';
+            apply.disabled = !changes;
+            modal.showModal();
+            modal.querySelector('.tt-scroll').scrollTop = 0;
+        });
+        byId('tt-back').onclick = () => modal.close();
+        apply.onclick = () => {
+            apply.disabled = true;
+            modal.close();
+            confirmed = true;
+            try { form.requestSubmit(); } finally { confirmed = false; }
+        };
+        trigger.disabled = false;
+    }
 }

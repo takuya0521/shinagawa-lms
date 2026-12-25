@@ -765,7 +765,7 @@ final class TimetableSlotManagementTest extends TestCase
         $this->get(route('admin.timetable-slots.index', ['view' => 'list']))->assertOk()
             ->assertSee('tt-list', false)->assertSeeText($slot->course->course_name);
         $this->get(route('admin.timetable-slots.edit', [$slot, 'move_day' => 2, 'move_period' => 3]))
-            ->assertOk()->assertSeeText('変更前')->assertSeeText('保存内容')
+            ->assertOk()->assertSeeText('変更前')->assertSeeText('変更後')->assertSeeText('この内容で更新')
             ->assertSee('value="3" selected>3時限', false);
         $this->assertSame(1, $slot->fresh()->period_no);
     }

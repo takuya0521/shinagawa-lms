@@ -66,12 +66,25 @@
 @endforeach
 <div class="tt tt-edit" id="tt-edit" data-source-period="{{ $moving ? $timetableSlot->period_no : 0 }}">
     @if($editing)
-        <div class="tt-before">
-            <small>変更前</small>
-            <b>{{ $timetableSlot->day_of_week->label() }}　{{ $timetableSlot->period_no }}限　{{ $timetableSlot->course->course_name }}</b>
-            <span>{{ $timetableSlot->course->academic_year }}年度 ／ {{ $timetableSlot->course->grade->label() }} ／ {{ $timetableSlot->course->classGroup->class_name }} ／ {{ $timetableSlot->course->teacher?->user?->name ?? '担当未設定' }}</span>
-            <small>{{ $timetableSlot->start_time ? substr($timetableSlot->start_time,0,5).'–'.substr($timetableSlot->end_time,0,5) : '時刻未設定' }}　{{ $timetableSlot->status->label() }}</small>
-        </div>
+        <dialog id="tt-confirm" aria-labelledby="tt-confirm-title" aria-describedby="tt-summary"
+            data-course="{{ $timetableSlot->course_id }}" data-day="{{ $timetableSlot->day_of_week->label() }}"
+            data-period="{{ $timetableSlot->period_no }}時限" data-status="{{ $timetableSlot->status->label() }}"
+            data-start="{{ substr($timetableSlot->start_time ?? '',0,5) }}" data-end="{{ substr($timetableSlot->end_time ?? '',0,5) }}">
+            <header>
+                <h2 id="tt-confirm-title">時間割の変更を確認</h2>
+                <p id="tt-summary"></p>
+            </header>
+            <div class="tt-scroll">
+                <table aria-label="保存内容の比較">
+                    <thead><tr><th scope="col">項目</th><th scope="col">変更前</th><th scope="col">変更後</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+            <footer>
+                <button type="button" class="tt-btn" id="tt-back" autofocus>編集に戻る</button>
+                <button type="button" class="tt-btn tt-main" id="tt-save">この内容で更新</button>
+            </footer>
+        </dialog>
     @endif
     <div class="tt-fields">
         <label>授業を検索<input type="search" id="tt-find" placeholder="授業名・教員名・クラス"></label>
@@ -82,6 +95,8 @@
                 @foreach($courses as $course)
                     <option value="{{ $course->id }}" @selected($selectedCourseIdValue === (string)$course->id)
                         data-group="{{ $course->academic_year }}-{{ $course->grade->value }}-{{ $course->class_group_id }}"
+                        data-class="{{ $course->academic_year }}年度 ／ {{ $course->grade->label() }} ／ {{ $course->classGroup->class_name }}"
+                        data-teacher="{{ $course->teacher?->user?->name ?? '担当未設定' }}"
                         data-name="{{ $course->course_name }}"
                         data-info="{{ $course->academic_year }}年度 ／ {{ $course->grade->label() }} ／ {{ $course->classGroup->class_name }} ／ {{ $course->teacher?->user?->name ?? '担当未設定' }}">
                         <span>{{ $course->course_name }}</span><span class="tt-description">  {{ $course->academic_year }}年度 ／ {{ $course->grade->label() }} ／ {{ $course->classGroup->class_name }}（{{ $course->classGroup->class_code }}） ／ {{ $course->subject->subject_name }} ／ {{ $course->teacher?->user?->name }} {{ $course->status->value==='inactive'?'（無効）':'' }}</span>
@@ -127,12 +142,12 @@
         @endforeach
     </select></label>
     @error('status') <p class="lms-text-danger">{{ $message }}</p> @enderror
-    <div class="tt-before tt-after" aria-live="polite">
+    <div class="tt-before tt-after" aria-live="polite" @if($editing) hidden @endif>
         <small>保存内容</small><b id="tt-preview"></b><span id="tt-info"></span>
     </div>
     <div class="tt-actions">
         <button type="reset" class="tt-btn" id="tt-revert">入力を戻す</button>
         <a class="tt-btn" href="{{ route('admin.timetable-slots.index',$back) }}">キャンセル</a>
-        <button type="submit" class="tt-btn tt-main">{{ $editing?'更新する':'登録する' }}</button>
+        <button type="submit" @if($editing) disabled aria-haspopup="dialog" @endif class="tt-btn tt-main">{{ $editing?'更新する':'登録する' }}</button>
     </div>
 </div>
