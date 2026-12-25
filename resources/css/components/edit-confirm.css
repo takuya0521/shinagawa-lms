@@ -1,59 +1,109 @@
 :is(#tt-confirm,#edit-confirm) {
-    margin:auto;width:min(960px,94vw);max-width:94vw;max-height:94dvh;
-    background:var(--lms-surface);color:var(--ink);border:1px solid var(--line);
-    padding:0;border-radius:18px;box-shadow:0 20px 70px #20102733;
+    --paper:var(--lms-surface,#fff);
+    --text:var(--ink,#24233b);
+    --accent:#a12869;
+    --quiet:#596078;
+    --edge:#e7e8ef;
+    --head:#f7f8fb;
+    --old:#e9f7fe;
+    --new:#fff0f7;
+    --blue:#276489;
+    --gutter:clamp(16px,3vw,32px);
+    box-sizing:border-box;
+    margin:auto;
+    width:min(960px,94vw);
+    max-width:94vw;
+    max-height:94dvh;
+    padding:0;
+    border:1px solid var(--edge);
+    border-radius:24px;
+    background:var(--paper);
+    color:var(--text);
+    box-shadow:0 24px 80px #21142c38,0 6px 20px #351c310d;
+    line-height:1.55;
 }
+.dashboard-dark :is(#tt-confirm,#edit-confirm) {
+    --paper:#292632;--text:#faf1f6;--accent:#ffa9d9;--quiet:#d4cadd;
+    --edge:#494452;--head:#34313d;--old:#243d53;--new:#492c40;--blue:#a6e0fb;
+}
+:is(#tt-confirm,#edit-confirm):not([open]) {display:none}
 :is(#tt-confirm,#edit-confirm)[open] {display:flex;flex-direction:column}
-:is(#tt-confirm,#edit-confirm)::backdrop {background:#211b3266}
-:is(#tt-confirm,#edit-confirm) header {padding:22px 24px 16px}
-:is(#tt-confirm,#edit-confirm) h2 {font-size:clamp(21px,2vw,26px);font-weight:700}
-:is(#tt-confirm,#edit-confirm) p {margin-top:5px;font-size:16px;color:var(--ink)}
-:is(#tt-confirm,#edit-confirm) .tt-scroll {overflow:auto;margin:0 22px;overscroll-behavior:contain}
-:is(#tt-confirm,#edit-confirm) table {table-layout:fixed;border-collapse:collapse;width:100%;font-size:18px;font-variant-numeric:tabular-nums;line-height:1.55}
-:is(#tt-confirm,#edit-confirm) :is(th,td) {padding:12px 16px;text-align:left;vertical-align:middle;white-space:normal;overflow-wrap:anywhere;border-bottom:1px solid var(--line)}
-:is(#tt-confirm,#edit-confirm) thead th {position:sticky;top:0;background:var(--lms-surface)}
-:is(#tt-confirm,#edit-confirm) th:first-child {width:22%;font-size:17px}
-:is(#tt-confirm,#edit-confirm) thead th:nth-child(2) {background:var(--ice)}
-:is(#tt-confirm,#edit-confirm) thead th:last-child,:is(#tt-confirm,#edit-confirm) .changed td:last-child {background:var(--soft);color:var(--rose);font-weight:700}
-:is(#tt-confirm,#edit-confirm) .changed span {display:inline-block;margin-inline-start:8px;color:var(--rose);font-size:14px}
-:is(#tt-confirm,#edit-confirm) footer {display:flex;justify-content:flex-end;gap:10px;padding:18px 22px}
-@media(max-width:550px) {
-    :is(#tt-confirm,#edit-confirm) header,:is(#tt-confirm,#edit-confirm) footer {padding:14px}
-    :is(#tt-confirm,#edit-confirm) .tt-scroll {margin:0 10px}
-    :is(#tt-confirm,#edit-confirm) :is(th,td) {padding:8px 5px;font-size:15px}
-    :is(#tt-confirm,#edit-confirm) footer button {flex:1}
+:is(#tt-confirm,#edit-confirm)::backdrop {background:#1f1a305e;backdrop-filter:blur(3px)}
+:is(#tt-confirm,#edit-confirm) :is(header,footer) {
+    position:static;flex-shrink:0;display:block;height:auto;margin:0;
+    padding:22px var(--gutter);text-align:left;border:0;box-shadow:none;
+    background:transparent;color:inherit;
 }
-
-#edit-confirm {box-sizing:border-box;background:var(--lms-surface,#fff);color:var(--ink,#24233b);line-height:1.55}
-#edit-confirm header,#edit-confirm footer {position:static;display:block;height:auto;background:inherit;text-align:left;border:0;box-shadow:none;margin:0}
-#edit-confirm footer {display:flex;flex-wrap:wrap}
-#edit-confirm button {font:inherit;font-weight:600;font-size:17px;border:1px solid var(--line);padding:10px 14px;border-radius:10px;cursor:pointer;background:transparent;color:inherit}
-#edit-confirm button:last-child {background:#b6357d;color:white}
-#edit-confirm button:disabled {opacity:.45;cursor:default}
-#edit-confirm button:hover:not(:disabled) {border-color:#ef78bc;box-shadow:0 3px 12px #b6357d20}
-#edit-confirm :is(td,th) {white-space:pre-wrap;text-align:left}
-#edit-confirm thead th {background:var(--lms-surface,#fff)}
-#edit-confirm thead th:nth-child(2) {background:var(--ice,#dff5ff)}
-#edit-confirm thead th:last-child,#edit-confirm .changed td:last-child {background:var(--soft,#ffe7f4);color:var(--rose,#a12666)}
+:is(#tt-confirm,#edit-confirm) header {
+    background:radial-gradient(circle at 95% -45px,transparent 83px,#ef78bc1a 84px 112px,transparent 113px),
+               radial-gradient(circle at 82% 23%,#83d6f52b 0 17px,transparent 18px);
+}
+:is(#tt-confirm,#edit-confirm) h2 {
+    display:flex;align-items:center;gap:12px;margin:0;
+    font-size:clamp(21px,2vw,26px);font-weight:700;letter-spacing:.02em;
+}
+:is(#tt-confirm,#edit-confirm) h2::before {
+    content:"";width:5px;height:1em;background:#dc619f;border-radius:5px;
+}
+:is(#tt-confirm,#edit-confirm) p {margin:6px 0 0;font-size:16px;color:var(--quiet)}
+:is(#tt-confirm,#edit-confirm) .tt-scroll {
+    min-height:0;overflow:auto;margin:0 var(--gutter);overscroll-behavior:contain;
+    border:1px solid var(--edge);border-radius:14px;scrollbar-width:thin;
+}
+:is(#tt-confirm,#edit-confirm) table {
+    table-layout:fixed;border-collapse:separate;border-spacing:0;width:100%;min-width:0;
+    font-size:18px;font-variant-numeric:tabular-nums;line-height:1.55;
+}
+:is(#tt-confirm,#edit-confirm) :is(th,td) {
+    padding:12px 18px;text-align:left;vertical-align:middle;
+    white-space:pre-wrap;overflow-wrap:anywhere;
+}
+:is(#tt-confirm,#edit-confirm) tr:not(:last-child) > * {border-bottom:1px solid var(--edge)}
+:is(#tt-confirm,#edit-confirm) thead th {
+    position:sticky;top:0;z-index:1;background:var(--head);border-bottom:1px solid var(--edge);
+}
+:is(#tt-confirm,#edit-confirm) th:first-child {width:22%;font-size:17px}
 #edit-confirm th:first-child {width:27%}
-#edit-confirm h2 {margin:0}
-#edit-confirm p {margin:4px 0 0}
-#edit-confirm .tt-scroll {min-height:0}
-#edit-confirm table {min-width:0}
-#edit-confirm:not([open]) {display:none}
-
-.dashboard-dark #edit-confirm {--lms-surface:#292632;--ink:#faf1f6;--ice:#243d53;--soft:#532e48;--muted:#dacbdb}
-
-:is(#tt-confirm,#edit-confirm) footer button {font-size:17px;min-height:50px;padding:11px 22px}
-:is(#tt-confirm,#edit-confirm) :is(header,footer) {flex-shrink:0}
-:is(#tt-confirm,#edit-confirm) thead th {z-index:1}
+:is(#tt-confirm,#edit-confirm) thead th:nth-child(2) {background:var(--old);color:var(--blue)}
+:is(#tt-confirm,#edit-confirm) thead th:last-child {background:var(--new);color:var(--accent)}
+:is(#tt-confirm,#edit-confirm) thead th:not(:first-child)::before {
+    content:"";display:inline-block;width:9px;height:9px;margin-right:9px;vertical-align:.1em;border-radius:50%;background:#65c4ed;
+}
+:is(#tt-confirm,#edit-confirm) thead th:last-child::before {background:#ef78bc}
+:is(#tt-confirm,#edit-confirm) tbody td:nth-child(2) {color:var(--quiet)}
+:is(#tt-confirm,#edit-confirm) .changed th {box-shadow:inset 4px 0 #ef78bc}
+:is(#tt-confirm,#edit-confirm) .changed span {
+    display:inline-block;width:fit-content;margin-left:8px;padding:1px 8px;
+    background:var(--new);color:var(--accent);font-size:14px;border-radius:20px;
+}
+:is(#tt-confirm,#edit-confirm) .changed td:last-child {
+    position:relative;background:var(--new);color:var(--accent);font-weight:700;
+}
+:is(#tt-confirm,#edit-confirm) .changed td:last-child::before {
+    content:"";position:absolute;left:-5px;top:calc(50% - 4px);width:8px;height:8px;
+    border-top:2px solid #dc619f;border-right:2px solid #dc619f;transform:rotate(45deg);
+}
+:is(#tt-confirm,#edit-confirm) footer {display:flex;justify-content:flex-end;gap:12px}
+:is(#tt-confirm,#edit-confirm) footer button {
+    font:inherit;font-size:17px;font-weight:600;min-height:50px;padding:11px 22px;
+    border:1px solid var(--edge);border-radius:12px;cursor:pointer;background:var(--paper);color:inherit;
+}
+:is(#tt-confirm,#edit-confirm) footer button:last-child {
+    background:#b6357d;border-color:transparent;color:white;box-shadow:0 4px 12px #b6357d26;
+}
+:is(#tt-confirm,#edit-confirm) footer button:disabled {opacity:.45;cursor:default;box-shadow:none}
+:is(#tt-confirm,#edit-confirm) footer button:hover:not(:disabled) {border-color:#ef78bc;box-shadow:0 4px 14px #b6357d30}
+:is(#tt-confirm,#edit-confirm) footer button:focus-visible {outline:3px solid #83d6f5;outline-offset:2px}
 @media(max-height:800px) {
     :is(#tt-confirm,#edit-confirm) :is(th,td) {padding-block:8px}
+    :is(#tt-confirm,#edit-confirm) :is(header,footer) {padding-block:14px}
 }
 @media(max-width:650px) {
-    :is(#tt-confirm,#edit-confirm) th:first-child {width:25%;font-size:15px}
-    :is(#tt-confirm,#edit-confirm) :is(th,td) {padding-inline:5px}
-    :is(#tt-confirm,#edit-confirm) .changed span {display:block;margin:0}
-    :is(#tt-confirm,#edit-confirm) footer button {font-size:15px;padding:8px 4px}
+    :is(#tt-confirm,#edit-confirm) {--gutter:12px;border-radius:18px}
+    :is(#tt-confirm,#edit-confirm) :is(header,footer) {padding:16px 14px}
+    :is(#tt-confirm,#edit-confirm) th:first-child {width:26%;font-size:15px}
+    :is(#tt-confirm,#edit-confirm) :is(th,td) {padding:10px 7px;font-size:15px}
+    :is(#tt-confirm,#edit-confirm) .changed span {display:block;margin:3px 0 0;padding:0 5px}
+    :is(#tt-confirm,#edit-confirm) footer button {flex:1;font-size:15px;padding:8px 4px}
     :is(#tt-confirm,#edit-confirm) p {font-size:15px}
 }
