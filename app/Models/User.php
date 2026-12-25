@@ -26,6 +26,8 @@ use Illuminate\Notifications\Notifiable;
     'status',
 ])]
 #[Hidden([
+    'name',
+    'email',
     'password',
     'remember_token',
 ])]

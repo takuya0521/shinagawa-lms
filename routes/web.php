@@ -63,7 +63,7 @@ Route::get('/', function () {
         : redirect()->route('login');
 })->name('home');
 
-Route::middleware(['auth', 'active'])->group(function (): void {
+Route::middleware(['auth', 'active', 'auth.session'])->group(function (): void {
     Route::get('/dashboard', DashboardController::class)
         ->name('dashboard');
 
@@ -75,7 +75,7 @@ Route::middleware(['auth', 'active'])->group(function (): void {
     Route::put(
         '/account/password',
         [PasswordController::class, 'update'],
-    )->name('account.password.update');
+    )->middleware('throttle:5,1,password-change')->name('account.password.update');
 
     /*
      * Google Workspaceはユーザー本人のGoogle権限で操作するため、全ロール共通で提供する。

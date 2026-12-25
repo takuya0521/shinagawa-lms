@@ -17,6 +17,6 @@ final class LoginRequest extends FortifyLoginRequest
      */
     public function rules(): array
     {
-        return LoginCredentialRules::rules();
+        return LoginCredentialRules::rules($this->input('email'));
     }
 }

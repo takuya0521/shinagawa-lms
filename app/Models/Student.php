@@ -6,6 +6,7 @@ use App\Enums\Grade;
 use App\Enums\StudentStatus;
 use Database\Factories\StudentFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -16,6 +17,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property Grade $grade
  * @property StudentStatus $status
  */
+#[Hidden(['student_name', 'student_no', 'partner_school', 'affiliation'])]
 #[Fillable([
     'user_id',
     'student_no',

@@ -34,6 +34,7 @@ final class UpdatePasswordRequest extends FormRequest
             'password' => [
                 'required',
                 'string',
+                'different:current_password',
                 new PrintableAsciiPassword,
                 Password::min(8)
                     ->letters()
@@ -42,6 +43,16 @@ final class UpdatePasswordRequest extends FormRequest
                 'confirmed',
             ],
         ];
+    }
+
+    /**
+     * 現在のパスワードをそのまま指定した場合の案内を返す。
+     *
+     * @return array<string, string> 検証エラー文言
+     */
+    public function messages(): array
+    {
+        return ['password.different' => '現在とは異なるパスワードを入力してください。'];
     }
 
     /**

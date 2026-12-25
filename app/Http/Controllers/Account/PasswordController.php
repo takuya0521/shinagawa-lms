@@ -42,6 +42,8 @@ final class PasswordController extends Controller
             ),
         ]);
 
+        $request->session()->regenerate(true);
+
         $operationLogWriter->write(
             actor: $user,
             action: 'change_password',

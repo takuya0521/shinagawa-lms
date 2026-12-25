@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Database\Factories\GoogleDriveConnectionFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -24,6 +25,7 @@ use Illuminate\Support\Carbon;
  * @property string $scope
  * @property Carbon|null $last_connected_at
  */
+#[Hidden(['access_token', 'refresh_token'])]
 #[Fillable([
     'user_id',
     'access_token',

@@ -6,6 +6,7 @@ use App\Enums\EvaluationStatus;
 use App\Enums\EvaluationTerm;
 use Database\Factories\FinalEvaluationFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -24,6 +25,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $evaluated_by
  * @property EvaluationStatus $status
  */
+#[Hidden(['submission_score', 'attendance_score', 'attitude_score', 'total_score', 'grade_level'])]
 #[Fillable([
     'student_id',
     'course_id',
