@@ -1,3 +1,4 @@
+@import './components/edit-confirm.css';
 @import 'tailwindcss';
 @import './core/tokens.css';
 @import './core/base.css';

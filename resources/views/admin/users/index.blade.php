@@ -206,7 +206,7 @@
 
                                                 <input class="lms-form-control"
                                                     type="hidden"
-                                                    name="status"
+                                                    data-person="{{ $user->name }}" name="status"
                                                     value="{{ $user->status === \App\Enums\UserStatus::Active
                                                         ? \App\Enums\UserStatus::Suspended->value
                                                         : \App\Enums\UserStatus::Active->value }}"

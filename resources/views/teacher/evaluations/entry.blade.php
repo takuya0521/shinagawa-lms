@@ -157,6 +157,8 @@
                                 @forelse ($rows as $index => $row)
                                     <tr
                                         data-evaluation-row
+                                        data-student="{{ $row->student->student_name }}"
+                                        data-result="{{ $row->evaluation?->status->label() ?? '未入力' }}"
                                         data-attendance-score="{{ $row->calculation->attendance->score ?? '' }}"
                                     >
                                         <td class="px-5 py-4 text-sm">
@@ -177,6 +179,7 @@
                                             <input
                                                 class="w-28 rounded-lg border px-3 py-2 lms-form-control
                                                     lms-border-neutral-default"
+                                                data-original="{{ $row->evaluation ? number_format((float) $row->evaluation->submission_score, 2, '.', '') : '未入力' }}"
                                                 name="evaluations[{{ $index }}][submission_score]"
                                                 aria-label="{{ $row->student->student_name }}さんの提出物点"
                                                 type="number"
@@ -207,6 +210,7 @@
                                             <input
                                                 class="w-28 rounded-lg border px-3 py-2 lms-form-control
                                                     lms-border-neutral-default"
+                                                data-original="{{ $row->evaluation ? number_format((float) $row->evaluation->attitude_score, 2, '.', '') : '未入力' }}"
                                                 name="evaluations[{{ $index }}][attitude_score]"
                                                 aria-label="{{ $row->student->student_name }}さんの授業態度点"
                                                 type="number"

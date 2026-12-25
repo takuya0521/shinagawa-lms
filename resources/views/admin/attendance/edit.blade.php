@@ -137,6 +137,7 @@
                                             <td class="px-5 py-4">
                                                 <select
                                                     name="records[{{ $studentIndex }}][attendance_status]"
+                                                    data-original="{{ $attendanceRecord?->attendance_status->label() ?? '未登録' }}"
                                                     aria-label="{{ $student->student_name }}さんの出欠区分"
                                                     class="rounded-lg border px-3 py-2 text-sm lms-form-control"
                                                     required
@@ -156,6 +157,7 @@
                                                     class="block min-w-64 rounded-lg border px-3 py-2 text-sm
                                                         lms-form-control lms-border-neutral-default"
                                                     name="records[{{ $studentIndex }}][note]"
+                                                    data-original="{{ $attendanceRecord?->note }}"
                                                     aria-label="{{ $student->student_name }}さんの備考"
                                                     maxlength="255"
                                                     value="{{

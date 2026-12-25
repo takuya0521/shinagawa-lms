@@ -11,7 +11,7 @@
             <div class="entry">
                 <input type="hidden" name="records[{{ $loop->index }}][student_id]" value="{{ $student->id }}">
                 <label>{{ $student->student_name }}<small>{{ $student->student_no }}</small>
-                    <select required name="records[{{ $loop->index }}][attendance_status]">
+                    <select aria-label="{{ $student->student_name }}さんの出欠区分" required name="records[{{ $loop->index }}][attendance_status]">
                         <option value="">未登録</option>
                         @foreach ($attendanceStatuses as $status)
                             <option value="{{ $status->value }}" @selected($record?->attendance_status === $status)>{{ $status->label() }}</option>

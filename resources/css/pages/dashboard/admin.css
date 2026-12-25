@@ -1,3 +1,4 @@
+@import '../../components/edit-confirm.css';
 @import '../../components/session-warning.css';
 *{box-sizing:border-box}
 body{margin:0;background:#f6f6fa;color:#24233b;font:14px "Yu Gothic UI","Meiryo",sans-serif;--rose:#ba416b;--line:#ebebf2}

@@ -27,7 +27,7 @@
     @vite($viteEntries)
     @stack('head')
 </head>
-<body class="lms-body lms-role-{{ $roleKey }} {{ $pageClass }}" data-app-shell>
+<body class="lms-body lms-role-{{ $roleKey }} {{ $pageClass }}" data-app-shell @if(session()->hasOldInput()) data-retry-edit @endif>
     @include('layouts._navigation')
     <div class="portal-main">
         @include('layouts._topbar',['dashboard'=>false])

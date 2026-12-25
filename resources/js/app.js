@@ -1,3 +1,4 @@
+import './edit-confirm.js';
 import './timetable.js';
 import './session-warning.js';
 const shell = document.querySelector('[data-app-shell]');
