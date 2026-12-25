@@ -88,8 +88,11 @@
     }
 }
 
+.att .att-student {display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px}
+.att .att-student > div {min-width:0;overflow-wrap:anywhere}
+.att .att-filter-link svg {width:14px;height:14px}
 .att .att-filter-link {
-    display:inline-flex;align-items:center;gap:5px;margin-top:5px;padding:4px 9px;
+    display:inline-flex;align-items:center;gap:4px;white-space:nowrap;padding:6px 9px;
     background:#e8f6fc;color:#255872;border-radius:8px;font-size:13px;font-weight:600;
     transition:background-color .16s;
 }

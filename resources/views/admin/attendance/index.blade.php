@@ -233,16 +233,24 @@
                                     class="whitespace-nowrap px-5 py-4 text-sm font-semibold lms-text-neutral-strong"
                                 >{{ $attendanceRecord->lessonSession->lesson_date->format('Y/m/d') }}</td>
                                 <td class="px-5 py-4 text-sm lms-text-neutral-secondary">
-                                    <a class="lms-link-primary font-semibold hover:underline"
-                                       title="出欠履歴を見る"
-                                       aria-label="{{ $attendanceRecord->student->student_name }}の出欠履歴を見る"
-                                       href="{{ route('admin.students.attendance.show', ['student'=>$attendanceRecord->student, ...$dates, 'list'=>$listQuery]) }}">{{ $attendanceRecord->student->student_name }}</a>
-                                    <div class="mt-1 text-xs lms-text-neutral-muted">{{ $attendanceRecord->student->student_no }}</div>
-                                    @if ($selectedStudentId)
-                                        <a class="att-filter-link" href="{{ route('admin.attendance.index', [...$filters, ...$dates, 'student_id'=>null]) }}">生徒の絞り込みを解除</a>
-                                    @else
-                                        <a class="att-filter-link" href="{{ route('admin.attendance.index', [...$filters, ...$dates, 'student_id'=>$attendanceRecord->student_id]) }}">この生徒で絞り込む</a>
-                                    @endif
+                                    <div class="att-student">
+                                        <div>
+                                            <a class="lms-link-primary font-semibold hover:underline"
+                                               title="出欠履歴を見る"
+                                               aria-label="{{ $attendanceRecord->student->student_name }}の出欠履歴を見る"
+                                               href="{{ route('admin.students.attendance.show', ['student'=>$attendanceRecord->student, ...$dates, 'list'=>$listQuery]) }}">{{ $attendanceRecord->student->student_name }}</a>
+                                            <div class="mt-1 text-xs lms-text-neutral-muted">{{ $attendanceRecord->student->student_no }}</div>
+                                        </div>
+                                        <a class="att-filter-link"
+                                           title="{{ $selectedStudentId ? '生徒の絞り込みを解除' : 'この生徒で絞り込む' }}"
+                                           aria-label="{{ $selectedStudentId ? '生徒の絞り込みを解除' : $attendanceRecord->student->student_name.'で絞り込む' }}"
+                                           href="{{ route('admin.attendance.index', [...$filters, ...$dates, 'student_id'=>$selectedStudentId ? null : $attendanceRecord->student_id]) }}">
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+                                                <path d="{{ $selectedStudentId ? 'M6 6L18 18M6 18L18 6' : 'M3 4H21L14 12V19L10 21V12Z' }}"/>
+                                            </svg>
+                                            {{ $selectedStudentId ? '解除' : '絞り込む' }}
+                                        </a>
+                                    </div>
                                 </td>
                                 <td class="px-5 py-4 text-sm lms-text-neutral-secondary">
                                     <div
