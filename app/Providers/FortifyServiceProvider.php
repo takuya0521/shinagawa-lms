@@ -2,7 +2,9 @@
 
 namespace App\Providers;
 
+use App\Enums\UserRole;
 use App\Enums\UserStatus;
+use App\Http\Controllers\AdminMfaController;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Responses\LoginResponse;
 use App\Models\User;
@@ -82,8 +84,16 @@ class FortifyServiceProvider extends ServiceProvider
                 return null;
             }
 
+            $request->session()->forget(['admin_mfa', 'mfa_verified']);
+            if ($user->role === UserRole::Admin) {
+                app(AdminMfaController::class)->begin($request, $user);
+            }
+
             return $user;
         });
+
+        RateLimiter::for('admin-mfa', fn (Request $request) => Limit::perMinute(5)
+            ->by('admin-mfa:'.$request->session()->get('admin_mfa.id', $request->ip())));
 
         RateLimiter::for('login', function (Request $request): Limit {
             $email = Str::transliterate(

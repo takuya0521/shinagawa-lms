@@ -20,7 +20,7 @@ final class LogAuthenticationLimit
     {
         $request = $event->request;
         if ($event->response->getStatusCode() !== 429
-            || ! $request->routeIs('login.store', 'account.password.update')) {
+            || ! $request->routeIs('login.store', 'account.password.update', 'admin-mfa.verify')) {
             return;
         }
 

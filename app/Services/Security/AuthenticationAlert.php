@@ -42,7 +42,11 @@ final class AuthenticationAlert
                 return;
             }
 
-            $action = $route === 'login.store' ? 'ログイン' : 'パスワード変更';
+            $action = match ($route) {
+                'login.store' => 'ログイン',
+                'admin-mfa.verify' => '管理者の多要素認証',
+                default => 'パスワード変更',
+            };
             $body = "品川高等学院 LMS 管理者各位\n\n{$time} に{$action}の回数制限に達しました。"
                 ."\nアプリケーションログの auth.rate_limit_exceeded を確認してください。"
                 ."\n同じ種類の通知は10分間抑制されます。";

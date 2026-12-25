@@ -292,3 +292,33 @@
     .auth-card{animation:auth-enter .23s ease-out}
 }
 @media(prefers-reduced-motion:reduce){.auth-page *{transition:none!important}}
+
+.mfa-shell {
+    width: min(100%, 520px);
+    margin: auto;
+    padding: 24px 12px;
+    min-height: 100svh;
+    display: grid;
+    align-items: center;
+}
+.mfa-panel {
+    display: grid;
+    gap: 16px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+    font-size: 15px;
+    min-width: 0;
+}
+.mfa-panel summary, .mfa-panel button:not(.auth-submit) {
+    color: var(--auth-dark-pink);
+    cursor: pointer;
+}
+.mfa-panel .auth-input { padding-inline: 12px; }
+.mfa-qr, .mfa-codes {
+    margin: auto;
+    padding: 20px;
+    background: white;
+    color: #24233b;
+    list-style: none;
+}
+.mfa-qr svg { width: min(60vw, 220px); height: auto; }

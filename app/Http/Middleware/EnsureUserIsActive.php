@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Enums\UserRole;
 use App\Models\User;
 use App\Services\Security\Audit;
 use Closure;
@@ -39,6 +40,19 @@ final class EnsureUserIsActive
         // 保管期間より短い権限別の無操作時間を、画面描画と更新の両方で判定する。
         $now = now()->getTimestamp();
         $session = $request->session();
+        if ($user->role === UserRole::Admin) {
+            if (Auth::viaRemember() || $session->get('mfa_verified') !== $user->mfaStamp()) {
+                Auth::logout();
+                $session->invalidate();
+                $session->regenerateToken();
+
+                return $request->expectsJson()
+                    ? response()->json(['message' => '多要素認証が必要です。'], 401)
+                    : redirect()->route('login')->withErrors(['email' => '管理者は多要素認証のため再ログインしてください。']);
+            }
+        } else {
+            $session->forget('mfa_verified');
+        }
         $limit = max(1, min(
             (int) config('session.lifetime'),
             (int) config('session.idle_minutes.'.$user->role->value, 60),

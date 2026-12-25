@@ -30,11 +30,20 @@ use Illuminate\Notifications\Notifiable;
     'email',
     'password',
     'remember_token',
+    'two_factor_secret',
+    'two_factor_recovery_codes',
+    'two_factor_confirmed_at',
 ])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory, \Laravel\Fortify\TwoFactorAuthenticatable, Notifiable;
+
+    /** 登録端末の変更で以前のセッションも失効させる。 */
+    public function mfaStamp(): string
+    {
+        return hash('sha256', $this->id.'|'.$this->two_factor_secret);
+    }
 
     /**
      * ユーザーが利用可能な状態か判定する。

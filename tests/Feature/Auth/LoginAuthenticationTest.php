@@ -134,7 +134,12 @@ final class LoginAuthenticationTest extends TestCase
             'password' => 'CorrectPass123!',
         ]);
 
-        $response->assertRedirectToRoute('dashboard');
+        if ($role === UserRole::Admin) {
+            $response->assertRedirectToRoute('admin-mfa.show');
+            $this->enrollAdmin();
+        } else {
+            $response->assertRedirectToRoute('dashboard');
+        }
         $this->assertAuthenticatedAs($user);
 
         $this->get(route('dashboard'))

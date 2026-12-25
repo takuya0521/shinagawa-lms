@@ -6,6 +6,8 @@ use App\Enums\UserRole;
 use App\Enums\UserStatus;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
+use PragmaRX\Google2FA\Google2FA;
 use Tests\TestCase;
 
 final class PasswordLifecycleTest extends TestCase
@@ -21,6 +23,7 @@ final class PasswordLifecycleTest extends TestCase
         $user = User::where('email', $data['email'])->firstOrFail();
         $this->post(route('logout'));
         $this->post(route('login'), ['email' => $user->email, 'password' => $password])->assertSessionHasNoErrors();
+        $this->enrollAdmin();
         $this->assertAuthenticatedAs($user);
         $this->post(route('logout'));
 
@@ -28,6 +31,10 @@ final class PasswordLifecycleTest extends TestCase
         $this->actingAs($admin)->put(route('admin.users.update', $user), $data + ['password' => $reset, 'password_confirmation' => $reset])->assertSessionHasNoErrors();
         $this->post(route('logout'));
         $this->post(route('login'), ['email' => $user->email, 'password' => $reset])->assertSessionHasNoErrors();
+        // 同一秒に続く独立したログイン試験。再使用の拒否は専用試験で確認する。
+        Cache::store('array')->flush();
+        $key = decrypt($user->fresh()->two_factor_secret);
+        $this->post('/admin-mfa', ['code' => (new Google2FA)->getCurrentOtp($key)])->assertRedirectToRoute('dashboard');
         $this->assertAuthenticatedAs($user);
 
         $new = 'ChangedPass123';
@@ -38,6 +45,10 @@ final class PasswordLifecycleTest extends TestCase
         $this->assertSame($before, $user->fresh()->password);
         $this->post(route('logout'));
         $this->post(route('login'), ['email' => $user->email, 'password' => $new])->assertSessionHasNoErrors();
+        // 同一秒に続く独立したログイン試験。再使用の拒否は専用試験で確認する。
+        Cache::store('array')->flush();
+        $key = decrypt($user->fresh()->two_factor_secret);
+        $this->post('/admin-mfa', ['code' => (new Google2FA)->getCurrentOtp($key)])->assertRedirectToRoute('dashboard');
         $this->assertAuthenticatedAs($user);
     }
 

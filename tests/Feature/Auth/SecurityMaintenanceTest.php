@@ -94,6 +94,7 @@ final class SecurityMaintenanceTest extends TestCase
         foreach (['OtherPass123', 'ExamplePass123'] as $password) {
             $this->post(route('login.store'), ['email' => $user->email, 'password' => $password]);
         }
+        $this->enrollAdmin();
         $this->assertAuthenticatedAs($user);
         $this->post(route('logout'));
         $this->assertGuest();

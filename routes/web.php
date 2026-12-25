@@ -19,6 +19,7 @@ use App\Http\Controllers\Admin\SubjectController;
 use App\Http\Controllers\Admin\TeacherController;
 use App\Http\Controllers\Admin\TimetableSlotController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\AdminMfaController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\GoogleWorkspace\CalendarAclController as GoogleWorkspaceCalendarAclController;
 use App\Http\Controllers\GoogleWorkspace\CalendarController as GoogleWorkspaceCalendarController;
@@ -62,6 +63,13 @@ Route::get('/', function () {
         ? redirect()->route('dashboard')
         : redirect()->route('login');
 })->name('home');
+
+Route::middleware('guest')->prefix('admin-mfa')->name('admin-mfa.')
+    ->controller(AdminMfaController::class)->group(function (): void {
+        Route::get('/', 'show')->name('show');
+        Route::post('/', 'verify')->middleware('throttle:admin-mfa')->name('verify');
+        Route::post('/cancel', 'cancel')->name('cancel');
+    });
 
 Route::middleware(['auth', 'active', 'auth.session'])->group(function (): void {
     Route::post('/account/session/extend', static fn () => response()->noContent())
