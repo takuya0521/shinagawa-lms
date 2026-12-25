@@ -74,12 +74,14 @@ final class DashboardCompletionTest extends TestCase
             'target_value' => null,
         ]);
 
-        $this
-            ->actingAs($admin)
+        $this->actingAs($admin)
             ->get(route('admin.dashboard'))
             ->assertOk()
             ->assertSeeText('本日の授業')
             ->assertSeeText('出欠未登録')
+            ->assertSeeText('在籍生徒')
+            ->assertSee('data-day-filter', false)
+            ->assertSee('lesson_date=2026-07-27', false)
             ->assertSeeText('未確定評価')
             ->assertSeeText($course->course_name)
             ->assertSeeText($announcement->title);

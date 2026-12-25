@@ -33,7 +33,7 @@ final class DashboardController extends Controller
 
         return view(
             'dashboard.admin',
-            $dashboardData->toViewData(),
+            $dashboardData->toViewData() + ['activeStudentCount' => \App\Models\Student::query()->where('status', \App\Enums\StudentStatus::Active->value)->count()],
         );
     }
 }

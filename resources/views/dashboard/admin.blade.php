@@ -1,145 +1,100 @@
 @extends('layouts.app')
-
 @section('page-class', 'page-pattern-dashboard page-dashboard-admin')
-
 @section('title', '管理者ダッシュボード')
 @section('header-title', '管理者ダッシュボード')
 
 @section('content')
-    <div class="space-y-6 dashboard-workspace">
-        <header class="dashboard-welcome">
-            <div>
-                <h2>こんにちは、{{ auth()->user()->name }}さん</h2>
-                <p>本日の学校の状況を確認しましょう。</p>
+@php
+    $eligible = $todaySlots->filter(fn ($s) => !$s->is_cancelled && $s->target_count > 0);
+    $total = $eligible->count();
+    $done = $total - $unregisteredAttendanceCount;
+    $rate = $total ? round(100 * $done / $total) : 0;
+@endphp
+<div class="school-day" data-school-day>
+    <div class="day-line">
+        <time datetime="{{ $today->toDateString() }}">{{ $today->isoFormat('YYYY年M月D日（ddd）') }}</time>
+        <button type="button" class="day-action" data-missing>出欠未登録を確認</button>
+    </div>
+    <div class="day-cards">
+        <a href="#day-list" class="day-card day-pink">
+            本日の出欠登録
+            <b>{{ $done }} <small>/ {{ $total }} 授業</small></b>
+            <small>{{ $total ? "未登録の授業　{$unregisteredAttendanceCount}件" : '対象授業なし' }}</small>
+            <span class="day-ring" style="--day-rate: {{ $rate }}%"><span>{{ $total ? $rate.'%' : '—' }}</span></span>
+        </a>
+        <a class="day-card day-blue" href="{{ route('admin.students.index', ['status'=>'active']) }}">
+            在籍生徒
+            <b>{{ $activeStudentCount }}<small> 名</small></b>
+            <small>生徒一覧へ →</small>
+        </a>
+        <a class="day-card" href="{{ route('admin.evaluations.index', ['academic_year'=>$academicYear,'missing_only'=>1]) }}">
+            未確定評価
+            <b>{{ $unconfirmedEvaluationCount }}<small> 件</small></b>
+            <small>{{ $academicYear }}年度・通年 →</small>
+        </a>
+    </div>
+    <div class="day-columns">
+        <section id="day-list" class="day-box">
+            <div class="day-line">
+                <h2>本日の授業</h2>
+                <a href="{{ route('admin.attendance.index') }}">出欠管理 →</a>
             </div>
-            <time datetime="{{ $today->toDateString() }}">{{ $today->format('Y年m月d日') }}</time>
-        </header>
-
-        <section class="dashboard-stat-grid" aria-label="学校の状況">
-            <a href="{{ route('admin.timetable-slots.index') }}" class="p-6 lms-panel lms-panel--interactive">
-                <p class="text-sm font-semibold lms-text-neutral-muted">本日の授業</p>
-                <p
-                    class="mt-2 text-3xl font-bold lms-text-neutral-strong"
-                >{{ $todayLessonCount }}<span class="ml-1 text-base font-semibold">件</span></p>
-                <p class="mt-2 text-xs lms-text-neutral-muted">{{ $today->format('Y年m月d日') }}</p>
-            </a>
-            <a href="{{ route('admin.attendance.index') }}" class="p-6 lms-panel lms-panel--interactive">
-                <p class="text-sm font-semibold lms-text-neutral-muted">出欠未登録</p>
-                <p
-                    class="mt-2 text-3xl font-bold lms-text-warning"
-                >{{ $unregisteredAttendanceCount }}<span class="ml-1 text-base font-semibold">授業</span></p>
-                <p class="mt-2 text-xs lms-text-neutral-muted">対象生徒の記録が不足している授業</p>
-            </a>
-            <a
-                href="{{ route('admin.evaluations.index', ['academic_year' => $academicYear, 'missing_only' => 1]) }}"
-                class="p-6 lms-panel lms-panel--interactive"
-            >
-                <p class="text-sm font-semibold lms-text-neutral-muted">未確定評価</p>
-                <p
-                    class="mt-2 text-3xl font-bold lms-text-primary"
-                >{{ $unconfirmedEvaluationCount }}<span class="ml-1 text-base font-semibold">件</span></p>
-                <p class="mt-2 text-xs lms-text-neutral-muted">{{ $academicYear }}年度・通年</p>
-            </a>
-            <a
-                href="{{ route('admin.users.index', ['status' => \App\Enums\UserStatus::Suspended->value]) }}"
-                class="p-6 lms-panel lms-panel--interactive"
-            >
-                <p class="text-sm font-semibold lms-text-neutral-muted">利用停止ユーザー</p>
-                <p
-                    class="mt-2 text-3xl font-bold lms-text-neutral-strong"
-                >{{ $suspendedUserCount }}<span class="ml-1 text-base font-semibold">人</span></p>
-            </a>
+            <input type="search" data-day-search aria-label="授業・教員・クラスを検索" placeholder="授業・教員・クラスを検索">
+            <div class="day-tabs">
+                @foreach (['all'=>'すべて '.$todaySlots->count(), 'missing'=>'未登録 '.$unregisteredAttendanceCount, 'done'=>'登録済み '.$done] as $key=>$text)
+                    <button type="button" data-day-filter="{{ $key }}" aria-pressed="{{ $key==='all'?'true':'false' }}">{{ $text }}</button>
+                @endforeach
+            </div>
+            <div class="day-row day-head"><span>時限</span><span>授業・クラス</span><span>担当教員</span><span>出欠状況</span></div>
+            <div class="day-scroll">
+                @forelse ($todaySlots as $slot)
+                    @php
+                        $state = $slot->is_cancelled ? 'off' : ($slot->target_count < 1 ? 'none' : ($slot->missing_count > 0 ? 'missing' : 'done'));
+                        $label = match ($state) {
+                            'off'=>'休講', 'none'=>'対象外', 'missing'=>'未登録 '.$slot->missing_count.'名', 'done'=>'登録済み',
+                        };
+                        $teacherName = $slot->course->teacher?->user?->name ?? '未設定';
+                    @endphp
+                    <a class="day-row" data-day-state="{{ $state }}" data-period="{{ $slot->period_no }}"
+                        @if (in_array($state, ['done','missing']))
+                            href="{{ route('admin.attendance.edit', ['timetable_slot_id'=>$slot->id,'lesson_date'=>$today->toDateString()]) }}"
+                        @endif
+                    >
+                        <span>{{ $slot->period_no }}時限</span>
+                        <span>{{ $slot->course->course_name }}<small>{{ $slot->course->classGroup->class_name }} · {{ $slot->course->subject->subject_name }}</small><small class="day-mobile">{{ $teacherName }}</small></span>
+                        <span>{{ $teacherName }}</span>
+                        <span class="day-pill">{{ $label }}</span>
+                    </a>
+                @empty
+                    <p class="day-empty">本日の授業はありません。</p>
+                @endforelse
+                <p class="day-empty" data-empty hidden role="status">条件に一致する授業はありません。</p>
+            </div>
         </section>
-
-        @include('dashboard._activity', ['slots' => $todaySlots])
-
-        <div class="grid gap-6 lg:grid-cols-2 dashboard-detail-grid">
-            <section class="p-6 lms-panel">
-                <div class="flex items-center justify-between gap-4">
-                    <div>
-                        <h2 class="text-xl font-bold">本日の授業</h2>
-                        <p class="mt-1 text-sm lms-text-neutral-muted">時限順に表示します。</p>
-                    </div>
-                    <a
-                        href="{{ route('admin.attendance.index') }}"
-                        class="text-sm font-semibold lms-link-primary"
-                    >出欠管理</a>
-                </div>
-                <div class="mt-5 space-y-3">
-                    @forelse ($todaySlots as $slot)
-                        <article class="rounded-xl border lms-border-neutral-subtle p-4">
-                            <div class="flex items-start justify-between gap-3">
-                                <div>
-                                    <p
-                                        class="text-sm font-semibold lms-text-neutral-muted"
-                                    >{{ $slot->period_no }}時限 / {{ $slot->course->classGroup->class_name }}</p>
-                                    <h3 class="mt-1 font-bold">{{ $slot->course->course_name }}</h3>
-                                    <p
-                                        class="mt-1 text-sm lms-text-neutral-subtle"
-                                    >{{ $slot->course->subject->subject_name }} / 担当 {{
-                                    $slot->course->teacher?->user?->name ?? '未設定' }}</p>
-                                </div>
-                                @if ((bool) $slot->getAttribute('is_cancelled'))
-                                    <span
-                                        class="rounded-full lms-bg-neutral-muted px-3 py-1 text-xs font-semibold"
-                                    >休講</span>
-                                @elseif ((int) $slot->getAttribute('missing_count') > 0)
-                                    <span
-                                        class="rounded-full lms-bg-warning-muted px-3 py-1 text-xs font-semibold
-                                            lms-text-warning-strong"
-                                    >未登録 {{ $slot->getAttribute('missing_count') }}名</span>
-                                @else
-                                    <span
-                                        class="rounded-full lms-bg-success-muted px-3 py-1 text-xs font-semibold
-                                            lms-text-success-strong"
-                                    >登録済み</span>
-                                @endif
-                            </div>
-                        </article>
-                    @empty
-                        <p
-                            class="rounded-xl lms-bg-neutral-subtle px-5 py-8 text-center text-sm
-                                lms-text-neutral-muted"
-                        >本日の授業はありません。</p>
-                    @endforelse
-                </div>
+        <div class="day-side">
+            <section class="day-box">
+                <h2>時限別の出欠登録</h2>
+                @forelse ($eligible->groupBy('period_no')->sortKeys() as $period=>$group)
+                    <button class="day-period" type="button" data-day-period="{{ $period }}" aria-pressed="false">
+                        {{ $period }}時限 <span>{{ $group->where('missing_count',0)->count() }} / {{ $group->count() }} 授業　›</span>
+                    </button>
+                @empty
+                    <p>対象授業なし</p>
+                @endforelse
             </section>
-
-            <section class="p-6 lms-panel">
-                <div class="flex items-center justify-between gap-4">
-                    <div>
-                        <h2 class="text-xl font-bold">重要なお知らせ</h2>
-                        <p class="mt-1 text-sm lms-text-neutral-muted">掲載中の重要なお知らせを最大10件表示します。</p>
-                    </div>
-                    <a
-                        href="{{ route('admin.announcements.index') }}"
-                        class="text-sm font-semibold lms-link-primary"
-                    >掲示板管理</a>
-                </div>
-                <div class="mt-5 space-y-3">
-                    @forelse ($importantAnnouncements as $announcement)
-                        <a
-                            href="{{ route('admin.announcements.edit', $announcement) }}"
-                            class="block rounded-xl border lms-border-danger-faint lms-bg-danger-soft p-4
-                                lms-hover-bg-danger-muted"
-                        >
-                            <p
-                                class="text-xs font-semibold lms-text-danger-strong"
-                            >{{ $announcement->notice_type->label() }}</p>
-                            <h3 class="mt-1 font-bold lms-text-neutral-strong">{{ $announcement->title }}</h3>
-                            <p
-                                class="mt-1 text-xs lms-text-neutral-muted"
-                            >{{ $announcement->publish_start_at?->format('Y/m/d H:i') ?? '即時' }}</p>
-                        </a>
-                    @empty
-                        <p
-                            class="rounded-xl lms-bg-neutral-subtle px-5 py-8 text-center text-sm
-                                lms-text-neutral-muted"
-                        >掲載中の重要なお知らせはありません。</p>
-                    @endforelse
-                </div>
+            <section class="day-box">
+                <div class="day-line"><h2>重要なお知らせ</h2><a href="{{ route('admin.announcements.index') }}">掲示板管理</a></div>
+                @forelse ($importantAnnouncements as $notice)
+                    <a class="day-notice" href="{{ route('admin.announcements.edit',$notice) }}">
+                        <small>{{ $notice->publish_start_at?->format('m/d') ?? '即時' }}　{{ $notice->notice_type->label() }}</small>{{ $notice->title }}
+                    </a>
+                @empty
+                    <p>掲載中の重要なお知らせはありません。</p>
+                @endforelse
             </section>
+            <a class="day-box day-line" href="{{ route('admin.users.index', ['status'=>\App\Enums\UserStatus::Suspended->value]) }}">利用停止ユーザー <span>{{ $suspendedUserCount }}人　›</span></a>
         </div>
+    </div>
         <section class="p-6 lms-panel">
             <h2 class="text-xl font-bold">管理メニュー</h2>
             <div class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">

@@ -10,3 +10,75 @@
 .page-dashboard-admin .lms-content section.grid > a p:last-child {
     overflow-wrap: anywhere;
 }
+.school-day {
+    --pink:#ef78bc; --sky:#83d6f5; --berry:#a12666; --sea:#185e80;
+    --blush:#ffe7f4; --ice:#dff5ff; --edge:#efe6ee;
+    display:grid; gap:20px; min-width:0; font-size:14px; overflow-wrap:anywhere;
+}
+.dashboard-dark .school-day {
+    --berry:#ffacd8; --sea:#a0e6ff; --blush:#4b2a40; --ice:#203e50; --edge:#493944;
+}
+.school-day :is(a,button) {transition:transform .18s,box-shadow .18s,background-color .18s;border-radius:9px}
+.school-day button {cursor:pointer}
+.school-day h2 {font-size:17px;font-weight:700}
+.school-day small {font-size:12px;font-weight:500}
+.day-line,.day-period,.day-tabs {display:flex;align-items:center;justify-content:space-between;gap:8px}
+.day-line a {color:var(--berry);font-size:13px;font-weight:600}
+.day-action {background:#b6357d;color:white;padding:11px 16px;font-weight:700}
+.day-cards,.day-columns,.day-side {display:grid;gap:18px;min-width:0}
+.day-cards {grid-template-columns:1.4fr 1fr 1fr}
+.day-columns {grid-template-columns:minmax(0,2fr) minmax(275px,1fr);align-items:start}
+.school-day .day-card,.school-day .day-box {border-radius:17px;padding:20px;background:var(--lms-surface);border:1px solid var(--edge);min-width:0}
+.school-day .day-card {font-weight:700;position:relative}
+.school-day .day-pink {background:linear-gradient(120deg,var(--blush),var(--lms-surface));color:var(--berry);padding-right:108px}
+.school-day .day-blue {background:linear-gradient(120deg,var(--ice),var(--lms-surface));color:var(--sea)}
+.day-card b {display:block;font:600 34px/1.5 Arial,sans-serif}
+.day-ring,.day-ring span {border-radius:50%;display:grid;place-items:center}
+.day-ring {position:absolute;right:15px;top:50%;transform:translateY(-50%);width:84px;height:84px;background:conic-gradient(var(--pink) var(--day-rate),var(--edge) 0)}
+.day-ring span {width:70px;height:70px;background:var(--lms-surface);font:bold 20px Arial}
+.school-day input[type=search] {width:100%;margin:16px 0 10px;padding:9px 12px;border:1px solid var(--edge);border-radius:9px;background:var(--lms-surface);color:inherit;font-size:14px}
+.day-tabs {justify-content:flex-start;margin-bottom:12px;font-size:13px}
+.day-tabs button {padding:7px 10px}
+.school-day [aria-pressed=true],.day-row[data-day-state=missing] .day-pill {background:var(--blush);color:var(--berry)}
+.day-scroll {max-height:530px;overflow:auto}
+.day-row:not([hidden]) {display:grid;grid-template-columns:11% 38% 23% 22%;gap:2%;align-items:center;padding:15px 8px;border-top:1px solid var(--edge);font-size:13px;font-weight:600}
+.day-row small,.day-notice small {display:block;color:var(--lms-muted)}
+.day-row .day-mobile {display:none}
+.day-head:not([hidden]) {font-size:12px;color:var(--lms-muted);padding-block:9px}
+.day-pill {justify-self:start;font-size:12px;padding:5px;border-radius:7px}
+[data-day-state=done] .day-pill {color:var(--sea);background:var(--ice)}
+.school-day .day-period {width:100%;padding:7px 9px;margin-top:12px;border-left:3px solid var(--pink);border-radius:0 8px 8px 0}
+.school-day .day-period:nth-child(odd) {border-color:var(--sky)}
+.day-notice {display:block;padding:12px 5px}
+.day-side p,.day-empty {font-size:13px;color:var(--lms-muted);padding:16px 0}
+@media(hover:hover) {
+    .school-day .day-card:hover,.day-action:hover {transform:translateY(-3px);box-shadow:0 8px 22px #cc529333;border-color:var(--pink)}
+    .school-day .day-blue:hover {box-shadow:0 8px 22px #49b8ea33;border-color:var(--sky)}
+    .school-day :is(.day-row[href],.day-notice,.day-tabs button,.day-period):hover {background:var(--blush);box-shadow:inset 3px 0 var(--pink)}
+    .school-day .day-period:hover {transform:translateX(3px)}
+    .page-dashboard-admin .lms-nav a:hover svg {transform:translateX(2px)}
+}
+@property --day-rate {syntax:"<percentage>";inherits:false;initial-value:0%}
+@keyframes day-progress {from{--day-rate:0%}}
+@keyframes day-enter {from{opacity:0;transform:translateY(7px)}}
+@media(prefers-reduced-motion:no-preference){
+    .day-ring {animation:day-progress .65s ease-out}
+    .day-columns,.day-row[href] {animation:day-enter .22s ease-out}
+    .page-dashboard-admin .lms-nav a svg {transition:transform .18s}
+}
+@media(prefers-reduced-motion:reduce){.school-day :is(a,button),.page-dashboard-admin .lms-nav a svg {transition:none;transform:none!important}}
+@media(max-width:1199px){
+    .day-columns {grid-template-columns:100%}
+    .day-cards {grid-template-columns:1fr 1fr}
+    .day-pink {grid-column:span 2}
+}
+@media(max-width:680px){
+    .school-day {font-size:13px;gap:12px}
+    .day-cards,.day-columns,.day-side {gap:10px}
+    .school-day .day-card,.school-day .day-box {padding:13px}
+    .day-card b {font-size:26px}
+    .day-action,.day-tabs button {font-size:12px;padding:7px}
+    .day-row:not([hidden]) {grid-template-columns:14% 53% 29%;padding-inline:3px}
+    .day-row>span:nth-child(3) {display:none}
+    .day-row .day-mobile {display:block}
+}

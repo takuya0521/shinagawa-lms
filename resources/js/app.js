@@ -258,3 +258,33 @@ if (dashboardThemeToggle instanceof HTMLButtonElement) {
         try { localStorage.setItem('lms-dashboard-theme', dark ? 'dark' : 'light'); } catch {}
     });
 }
+const day = document.querySelector('[data-school-day]');
+if (day) {
+    const search = day.querySelector('[data-day-search]');
+    const rows = [...day.querySelectorAll('[data-day-state]')];
+    const filters = day.querySelectorAll('[data-day-filter]');
+    const periods = day.querySelectorAll('[data-day-period]');
+    const normalize = text => text.normalize('NFKC').toLowerCase().replace(/\s/g, '');
+    function show(state = 'all', period = '') {
+        const term = normalize(search.value);
+        for (const row of rows) {
+            row.hidden = (state !== 'all' && row.dataset.dayState !== state)
+                || (period && row.dataset.period !== period)
+                || !normalize(row.textContent).includes(term);
+        }
+        for (const btn of filters) btn.setAttribute('aria-pressed', String(!period && btn.dataset.dayFilter === state));
+        for (const btn of periods) btn.setAttribute('aria-pressed', String(btn.dataset.dayPeriod === period));
+        day.querySelector('[data-empty]').hidden = !rows.length || rows.some(row => !row.hidden);
+        day.querySelector('.day-scroll').scrollTop = 0;
+    }
+    search.addEventListener('input', () => show());
+    function select(state, period) {
+        search.value = '';
+        show(state, period);
+        day.querySelector('#day-list').scrollIntoView({block:'nearest'});
+    }
+    for (const btn of filters) btn.onclick = () => select(btn.dataset.dayFilter);
+    for (const btn of periods) btn.onclick = () => select('all', btn.dataset.dayPeriod);
+    day.querySelector('[data-missing]').onclick = () => select('missing');
+    day.querySelector('.day-pink').onclick = () => select('all');
+}
