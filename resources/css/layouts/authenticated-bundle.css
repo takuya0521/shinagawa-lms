@@ -1,4 +1,3 @@
-@import './authenticated.css';
 @import '../components/feedback.css';
 @import '../patterns/list.css';
 @import '../patterns/form.css';
@@ -69,3 +68,5 @@
 @import '../pages/teacher/interviews/create.css';
 @import '../pages/teacher/interviews/edit.css';
 @import '../pages/teacher/interviews/index.css';
+
+@import './authenticated.css';

@@ -1,7 +1,7 @@
 const shell = document.querySelector('[data-app-shell]');
-const sidebarNav = shell instanceof HTMLElement ? shell.querySelector('.lms-nav') : null;
+const sidebarNav = shell instanceof HTMLElement ? shell.querySelector('.portal-nav') : null;
 const sidebarOpenButton = document.querySelector('[data-sidebar-open]');
-const mobileLayout = window.matchMedia('(max-width: 1023px)');
+const mobileLayout = window.matchMedia('(max-width: 1150px)');
 const roleClass = Array.from(document.body.classList).find((className) => className.startsWith('lms-role-'));
 const sidebarScrollPrefix = 'lms-sidebar-scroll:';
 const sidebarScrollKey = `${sidebarScrollPrefix}${roleClass ?? 'default'}`;
@@ -96,7 +96,7 @@ document.addEventListener('click', (event) => {
         return;
     }
 
-    if (event.target.closest('.lms-sidebar a[href]') instanceof HTMLAnchorElement) {
+    if (event.target.closest('.portal-nav a[href]') instanceof HTMLAnchorElement) {
         saveSidebarScroll();
     }
 });
@@ -257,4 +257,41 @@ if (dashboardThemeToggle instanceof HTMLButtonElement) {
         applyDashboardTheme(dark);
         try { localStorage.setItem('lms-dashboard-theme', dark ? 'dark' : 'light'); } catch {}
     });
+}
+
+const menuSearch = document.querySelector('#portal-search');
+if (menuSearch && sidebarNav) {
+    const field = menuSearch.querySelector('input');
+    const results = menuSearch.querySelector('nav');
+    const links = Array.from(sidebarNav.querySelectorAll('a[href]'));
+    const normalize = value => value.normalize('NFKC').toLowerCase().replace(/\s/g, '');
+    function updateResults() {
+        results.replaceChildren();
+        for (const link of links) {
+            if (!normalize(link.textContent).includes(normalize(field.value))) continue;
+            const item = document.createElement('a');
+            item.href = link.href;
+            item.textContent = link.textContent.trim();
+            results.append(item);
+        }
+        menuSearch.querySelector('p').hidden = results.childElementCount > 0;
+    }
+    function openMenuSearch() {
+        field.value = '';
+        updateResults();
+        menuSearch.showModal();
+        menuSearch.scrollTop = 0;
+        field.focus();
+    }
+    field.addEventListener('input', updateResults);
+    menuSearch.querySelector('button').onclick = () => menuSearch.close();
+    document.querySelector('[data-search]').onclick = openMenuSearch;
+    document.addEventListener('keydown', event => {
+        if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k' && !document.querySelector('dialog[open]')) {
+            event.preventDefault();
+            openMenuSearch();
+        }
+    });
+    const current = sidebarNav.querySelector('a[aria-current]');
+    if (current) requestAnimationFrame(() => current.scrollIntoView({block:'nearest'}));
 }

@@ -8,8 +8,6 @@
     <main class="auth-shell">
         {{-- LMSとして必要な学校識別情報だけを表示し、装飾的なキャッチコピーは配置しない。 --}}
         <section class="auth-identity" aria-label="品川高等学院">
-            <div class="auth-identity__accent auth-identity__accent--pink" aria-hidden="true"></div>
-            <div class="auth-identity__accent auth-identity__accent--aqua" aria-hidden="true"></div>
 
             <div class="auth-identity__content">
                 <img

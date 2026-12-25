@@ -9,16 +9,17 @@
     display: grid;
     place-items: center;
     color: var(--lms-text);
-    background:
-        radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--lms-primary) 10%, transparent), transparent 28rem),
-        var(--lms-bg);
+    font-family:"Yu Gothic UI","Meiryo",sans-serif;
+    --lms-text:#24233b;
+    --lms-muted:#67697d;
+    background:var(--portal-canvas) fixed;
 }
 
 .error-card {
     width: min(100%, 720px);
     padding: clamp(34px, 6vw, 64px) clamp(22px, 5vw, 64px);
     border: 1px solid var(--lms-border);
-    border-radius: clamp(21px, 2.4vw, 26px);
+    border-radius:17px;
     background: var(--lms-surface);
     text-align: center;
     box-shadow: var(--lms-shadow);
@@ -32,7 +33,7 @@
     display: grid;
     place-items: center;
     color: var(--lms-on-primary);
-    background: var(--error-accent, var(--lms-primary));
+    background:#b6357d;
     font-size: 13px;
     font-weight: 900;
     letter-spacing: 0.08em;
@@ -85,13 +86,18 @@
 }
 
 .error-card__actions a {
-    border: 1px solid var(--error-accent, var(--lms-primary));
+    border:1px solid transparent;
     color: var(--lms-on-primary);
-    background: var(--error-accent, var(--lms-primary));
+    background:#b6357d;
 }
 
 .error-card__actions button {
-    border: 1px solid var(--lms-border-strong);
-    color: var(--lms-text);
-    background: var(--lms-surface);
+    border:1px solid transparent;
+    color:#185e80;
+    background:#dff5ff;
+}
+
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+    .error-card__actions :is(a,button){transition:transform .18s,box-shadow .18s}
+    .error-card__actions :is(a,button):hover{transform:translateY(-2px);box-shadow:0 6px 16px #ef78bc33}
 }
