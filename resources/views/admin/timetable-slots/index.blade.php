@@ -8,8 +8,9 @@
 @section('content')
     @php
     $context = ['academic_year'=>$selectedAcademicYear, 'grade'=>$selectedGrade, 'class_group_id'=>$selectedClassGroupId];
-    $allSlots = $weeklySlots->flatten(1);
-    $extended = $allSlots->contains(fn($slot) => $slot->period_no > 3 || $slot->day_of_week->value > 5);
+    $daysOfWeek = array_slice($daysOfWeek, 0, 5);
+    $periods = range(1, 3);
+    $visible = $weeklySlots->filter(fn($slots) => $slots->first()->period_no <= 3 && $slots->first()->day_of_week->value <= 5);
     $filtered = $keyword !== '' || $selectedDayOfWeek || $selectedStatus;
     $list = !$showWeeklyGrid || request('view') === 'list' || $filtered;
 @endphp
@@ -60,8 +61,10 @@
             <a class="tt-btn" @if(!$list) aria-current="page" @endif href="{{ route('admin.timetable-slots.index',$showWeeklyGrid?$context:[]) }}">週間時間割</a>
             <a class="tt-btn" @if($list) aria-current="page" @endif href="{{ route('admin.timetable-slots.index',[...$context,'view'=>'list']) }}">一覧表示</a>
             @if(!$list)
-                <button id="tt-wide" class="tt-btn" aria-expanded="{{ $extended?'true':'false' }}" @disabled($extended)>土日・4〜6限を表示</button>
-                <small>{{ $weeklySlots->count() }} コマ登録済み</small>
+                @if($visible->count() < $weeklySlots->count())
+                    <span>時間外の登録は一覧表示で確認できます</span>
+                @endif
+                <small>{{ $visible->count() }} コマ登録済み</small>
             @else
                 <a class="tt-btn" href="{{ route('admin.timetable-slots.index',['view'=>'list']) }}">全クラス</a>
                 <small>{{ $timetableSlots->total() }} 件</small>
@@ -70,22 +73,22 @@
         @if(!$list)
             <div class="tt-days">
                 @foreach($daysOfWeek as $day)
-                    <button class="tt-btn" data-pick="{{ $day->value }}" @if($day->value>5) data-extra @endif>{{ $day->shortLabel() }}</button>
+                    <button class="tt-btn" data-pick="{{ $day->value }}">{{ $day->shortLabel() }}</button>
                 @endforeach
             </div>
-            <div class="tt-grid {{ $extended?'wide':'' }}">
+            <div class="tt-grid">
                 <strong>時限</strong>
                 @foreach($daysOfWeek as $day)
-                    <strong @if($day->value>5) data-extra @endif>{{ $day->shortLabel() }}</strong>
+                    <strong>{{ $day->shortLabel() }}</strong>
                 @endforeach
                 @foreach($periods as $period)
-                    <b @if($period>3) data-extra @endif>{{ $period }}限</b>
+                    <b>{{ $period }}限</b>
                     @foreach($daysOfWeek as $day)
                         @php
                             $pos = ['day_of_week'=>$day->value,'period_no'=>$period];
                             $slots = $weeklySlots->get($period.'-'.$day->value,collect());
                         @endphp
-                        <div class="tt-cell" data-day="{{ $day->value }}" @if($day->value>5 || $period>3) data-extra @endif>
+                        <div class="tt-cell" data-day="{{ $day->value }}">
                             @forelse($slots as $slot)
                                 <a class="tt-slot" draggable="true" href="{{ route('admin.timetable-slots.edit',[$slot,...$context]) }}">
                                     <small>{{ $slot->course->subject->subject_name }} {{ $slot->status->value==='inactive'?'（無効）':'' }}</small>

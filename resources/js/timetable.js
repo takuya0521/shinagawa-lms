@@ -26,23 +26,13 @@ if (filter) {
     };
     const grid = filter.parentElement.querySelector('.tt-grid');
     if (grid) {
-        const wide = byId('tt-wide');
         const days = filter.parentElement.querySelector('.tt-days');
         function pick(day) {
             for (const button of days.children) button.setAttribute('aria-pressed', String(button.dataset.pick === day));
             grid.querySelectorAll('[data-day]').forEach(cell => cell.classList.toggle('chosen', cell.dataset.day === day));
         }
-        function sync() {
-            const open = grid.classList.contains('wide');
-            days.classList.toggle('wide', open);
-            wide.textContent = wide.disabled ? '土日・4〜6限に登録あり' : open ? '平日・3限までに戻す' : '土日・4〜6限を表示';
-            wide.setAttribute('aria-expanded', String(open));
-            if (!open && Number(days.querySelector('[aria-pressed=true]')?.dataset.pick) > 5) pick('1');
-        }
         pick('1');
-        sync();
         days.onclick = e => { if (e.target.dataset.pick) pick(e.target.dataset.pick); };
-        wide.onclick = () => { grid.classList.toggle('wide'); sync(); };
         let source;
         grid.ondragstart = e => {
             source = e.target.closest('.tt-slot');
@@ -74,6 +64,7 @@ const editor = byId('tt-edit');
 if (editor) {
     const form = editor.closest('form');
     const course = byId('course_id');
+    const prefix = [...course.querySelectorAll(':scope > button'), course.options[0]];
     const choices = Array.from(course.options).slice(1);
     const limit = byId('tt-match');
     const find = byId('tt-find');
@@ -110,7 +101,7 @@ if (editor) {
         const matches = choices.filter(opt => (!limit.checked || opt.dataset.group === group.join('-')) &&
             clean(opt.textContent).includes(clean(find.value)));
         const current = course.value;
-        course.replaceChildren(course.options[0], ...matches);
+        course.replaceChildren(...prefix, ...matches);
         course.value = matches.some(opt => opt.value === current) ? current : '';
         if (matches.length === 1 && find.value.trim()) course.value = matches[0].value;
         byId('tt-results').textContent = matches.length ? matches.length + '件の授業' : '候補がありません。検索条件を変更するか、授業管理で授業を登録してください。';
@@ -130,7 +121,7 @@ if (editor) {
     };
     editor.oninput = e => { if (e.target !== period) preview(); };
     form.onreset = () => {
-        course.replaceChildren(course.options[0], ...choices);
+        course.replaceChildren(...prefix, ...choices);
         setTimeout(() => {
             if (shift && shift[period.value-1]) [start.value,end.value] = shift[period.value-1];
             search();

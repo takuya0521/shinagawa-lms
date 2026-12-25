@@ -47,13 +47,15 @@
             ? $timetableSlot->status->value
             : \App\Enums\MasterStatus::Active->value,
     );
+    $daysOfWeek = array_filter($daysOfWeek, fn($day) => $day->value <= 5 || ($editing && $day === $timetableSlot->day_of_week));
+    $periods = array_filter($periods, fn($no) => $no <= 3 || ($editing && $no == $timetableSlot->period_no));
     $back = [];
     foreach (['academic_year','grade','class_group_id','view'] as $key) {
         $value = old($key, request()->query($key));
         if (is_scalar($value)) $back[$key] = (string) $value;
     }
-    $moving = $editing && !$errors->any() && request()->integer('move_day') >= 1 && request()->integer('move_day') <= 7
-        && request()->integer('move_period') >= 1 && request()->integer('move_period') <= 6;
+    $moving = $editing && !$errors->any() && request()->integer('move_day') >= 1 && request()->integer('move_day') <= 5
+        && request()->integer('move_period') >= 1 && request()->integer('move_period') <= 3;
     if ($moving) {
         $selectedDayOfWeek = (string) request()->integer('move_day');
         $selectedPeriodNo = (string) request()->integer('move_period');
@@ -75,13 +77,14 @@
         <label>授業を検索<input type="search" id="tt-find" placeholder="授業名・教員名・クラス"></label>
         <label>授業（必須）
             <select id="course_id" name="course_id" required>
+                <button type="button"><selectedcontent></selectedcontent></button>
                 <option value="">選択してください</option>
                 @foreach($courses as $course)
                     <option value="{{ $course->id }}" @selected($selectedCourseIdValue === (string)$course->id)
                         data-group="{{ $course->academic_year }}-{{ $course->grade->value }}-{{ $course->class_group_id }}"
                         data-name="{{ $course->course_name }}"
                         data-info="{{ $course->academic_year }}年度 ／ {{ $course->grade->label() }} ／ {{ $course->classGroup->class_name }} ／ {{ $course->teacher?->user?->name ?? '担当未設定' }}">
-                        {{ $course->course_name }} ／ {{ $course->academic_year }}年度 ／ {{ $course->grade->label() }} ／ {{ $course->classGroup->class_name }}（{{ $course->classGroup->class_code }}） ／ {{ $course->subject->subject_name }} ／ {{ $course->teacher?->user?->name }} {{ $course->status->value==='inactive'?'（無効）':'' }}
+                        <span>{{ $course->course_name }}</span><span class="tt-description">  {{ $course->academic_year }}年度 ／ {{ $course->grade->label() }} ／ {{ $course->classGroup->class_name }}（{{ $course->classGroup->class_code }}） ／ {{ $course->subject->subject_name }} ／ {{ $course->teacher?->user?->name }} {{ $course->status->value==='inactive'?'（無効）':'' }}</span>
                     </option>
                 @endforeach
             </select>

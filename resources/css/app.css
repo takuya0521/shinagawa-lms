@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 @import './core/tokens.css';
 @import './core/base.css';
+@import './components/select-menu.css';
 @import './layouts/guest.css';
 @import './components/forms.css';
 @import './components/buttons.css';

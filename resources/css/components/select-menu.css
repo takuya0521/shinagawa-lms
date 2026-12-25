@@ -1,0 +1,62 @@
+/* Keep the native select, keyboard handling and platform fallback. */
+@supports (appearance: base-select) {
+    body select:not([multiple]):not([size]), body select:not([multiple]):not([size])::picker(select) {
+        appearance: base-select !important;
+    }
+    body select:not([multiple]):not([size]) {
+        background-image: none !important;
+        align-items: center;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        cursor: pointer;
+    }
+    #tt-edit #course_id button {min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+    #tt-edit selectedcontent .tt-description {display:none}
+    select::picker-icon { color:var(--rose,#a12666); transition:transform .16s; margin-left:auto }
+    select:open::picker-icon { transform:rotate(180deg) }
+    select::picker(select) {
+        box-sizing:border-box;
+        width:anchor-size(width);
+        min-width:min(10rem,90vw);
+        max-width:calc(100vw - 20px);
+        max-height:min(22rem,45dvh);
+        overflow:auto;
+        overscroll-behavior:contain;
+        scrollbar-width:thin;
+        scrollbar-color:#e3bed3 transparent;
+        padding:6px;
+        margin-block:5px;
+        border:1px solid var(--line,#efdeea);
+        border-radius:14px;
+        background:var(--lms-surface,#fff);
+        color:var(--ink,#24233b);
+        box-shadow:0 12px 32px #36142e20,0 2px 6px #36142e08;
+    }
+    select:not([multiple]):not([size]) option:not([hidden]) {
+        position:relative;
+        display:flex;
+        align-items:center;
+        padding:10px 32px 10px 12px;
+        min-height:42px;
+        border-radius:9px;
+        white-space:normal;
+        overflow-wrap:anywhere;
+        line-height:1.5;
+        font-size:14px;
+        font-weight:500;
+        cursor:pointer;
+        transition:background-color .14s;
+    }
+    select option::checkmark {position:absolute;right:10px;color:var(--rose,#a12666);font-weight:700}
+    select option:checked {background:var(--soft,#ffe7f4);color:var(--rose,#a12666)}
+    select option:hover:not(:disabled) {background:color-mix(in srgb,#ef78bc 16%,transparent)}
+    select option:focus-visible {outline:2px solid #83d6f5;outline-offset:-2px}
+    select option:disabled {opacity:.55;cursor:default}
+    #tt-edit #course_id option {flex-direction:column;align-items:flex-start;gap:2px;font-weight:700}
+    .tt-description {font-size:12px;font-weight:400;color:var(--muted,#657085)}
+    @media(prefers-reduced-motion:no-preference) {
+        select:open::picker(select) {animation:select-in .15s ease-out}
+        @keyframes select-in {from {opacity:0;translate:0 -3px}}
+    }
+}
