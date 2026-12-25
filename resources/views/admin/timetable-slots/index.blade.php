@@ -66,7 +66,6 @@
                 @endif
                 <small>{{ $visible->count() }} コマ登録済み</small>
             @else
-                <a class="tt-btn" href="{{ route('admin.timetable-slots.index',['view'=>'list']) }}">全クラス</a>
                 <small>{{ $timetableSlots->total() }} 件</small>
             @endif
         </div>

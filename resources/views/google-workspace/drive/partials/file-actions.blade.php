@@ -13,11 +13,11 @@
         <button class="gw-button gw-button--secondary" type="submit">複製</button>
     </form>
     @if ($file->canDelete)
-        <form
+        <form data-delete-review="{{ json_encode(['ファイル'=>$file->name]) }}"
             class="gw-danger-zone"
             method="POST"
             action="{{ route('google-workspace.drive.destroy', $file->id) }}"
-            data-confirm-message="ファイルを完全削除します。元に戻せません。実行しますか？"
+            data-delete-warning="ファイルを完全削除します。元に戻せません。実行しますか？"
         >
             @csrf
             @method('DELETE')

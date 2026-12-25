@@ -20,7 +20,8 @@
                 <small>{{ $membership->email ?? $membership->memberName }} · {{ $membership->roleLabel() }}</small>
                 </div>
                 @if ($space->canManageMembers && $membership->role !== 'ROLE_MANAGER')
-                    <form
+                    <form data-delete-review="{{ json_encode(['スペース'=>$space->displayName,'メンバー'=>$membership->displayName,'メールアドレス'=>$membership->email]) }}"
+                        data-delete-warning="このメンバーをスペースから削除しますか？"
                         method="POST"
                         action="{{ route('google-workspace.chat.members.destroy', [$space->id, $membership->id]) }}"
                     >

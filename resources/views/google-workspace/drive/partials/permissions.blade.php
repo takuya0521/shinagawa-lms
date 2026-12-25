@@ -29,7 +29,8 @@
                 <span>{{ $permission->roleLabel() }}</span>
                 </div>
                 @if ($permission->role !== 'owner')
-                    <form
+                    <form data-delete-review="{{ json_encode(['ファイル'=>$file->name,'共有先'=>$permission->emailAddress ?? $permission->displayName ?? $permission->type,'削除する権限'=>$permission->roleLabel()]) }}"
+                        data-delete-warning="この共有先のファイルへのアクセス権を削除しますか？"
                         method="POST"
                         action="{{ route('google-workspace.drive.permissions.destroy', [$file->id, $permission->id]) }}"
                     >

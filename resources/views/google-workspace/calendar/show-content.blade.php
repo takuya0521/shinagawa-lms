@@ -147,11 +147,11 @@
                         </label>
                         <button class="gw-button gw-button--primary" type="submit">予定を更新</button>
                     </form>
-                    <form
+                    <form data-delete-review="{{ json_encode(['予定'=>$event->title,'日時'=>$event->scheduleLabel()]) }}"
                         class="gw-danger-zone"
                         method="POST"
                         action="{{ route('google-workspace.calendar.events.destroy', [$calendarId, $event->id]) }}"
-                        data-confirm-message="この予定を削除しますか？"
+                        data-delete-warning="この予定を削除しますか？"
                     >
                         @csrf
                         @method('DELETE')

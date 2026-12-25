@@ -115,3 +115,6 @@
 @media(max-width:550px) {
     #edit-confirm.registration-review th:first-child {width:35%}
 }
+
+#edit-confirm.delete-review footer button:last-child {background:#bb2448;border-color:#bb2448;color:white}
+#edit-confirm.delete-review footer button:last-child:hover {background:#991b38}

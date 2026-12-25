@@ -28,11 +28,11 @@
         <section class="border lms-border-danger p-6 lms-panel">
             <h2 class="text-lg font-bold lms-text-danger-strong">お知らせの削除</h2>
             <p class="mt-2 text-sm lms-text-neutral-subtle">削除後は一覧と利用者画面に表示されません。</p>
-            <form
+            <form data-delete-review="{{ json_encode(['お知らせ'=>$announcement->title,'ID'=>$announcement->id]) }}"
                 method="POST"
                 action="{{ route('admin.announcements.destroy', $announcement) }}"
                 class="mt-4"
-                data-confirm-message="このお知らせを削除しますか？"
+                data-delete-warning="このお知らせを削除しますか？"
             >
                 @csrf
                 @method('DELETE')

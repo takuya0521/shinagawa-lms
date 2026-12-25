@@ -29,7 +29,8 @@
                     <input type="text" name="content" placeholder="返信を入力" required>
                     <button type="submit">返信</button>
                 </form>
-                <form
+                <form data-delete-review="{{ json_encode(['ファイル'=>$file->name,'コメント'=>$comment->content,'投稿者'=>$comment->authorName]) }}"
+                    data-delete-warning="このコメントを削除しますか？"
                     method="POST"
                     action="{{ route('google-workspace.drive.comments.destroy', [$file->id, $comment->id]) }}"
                 >

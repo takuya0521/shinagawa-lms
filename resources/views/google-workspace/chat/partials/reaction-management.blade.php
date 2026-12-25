@@ -13,7 +13,8 @@
                     <strong>{{ $reaction->emoji }}</strong>
                     <small>{{ $reaction->userName ?? 'Google Chat利用者' }}</small>
                     </span>
-                    <form
+                    <form data-delete-review="{{ json_encode(['リアクション'=>$reaction->emoji,'メッセージ'=>$message->text]) }}"
+                        data-delete-warning="自分のリアクションを削除しますか？"
                         method="POST"
                         action="{{
                             route('google-workspace.chat.reactions.destroy', [$space->id, $message->id,

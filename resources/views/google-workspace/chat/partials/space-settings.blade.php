@@ -14,11 +14,11 @@
             <label><span>説明</span><textarea name="description" rows="4">{{ $space->description }}</textarea></label>
             <button class="gw-button gw-button--primary" type="submit">保存</button>
         </form>
-        <form
+        <form data-delete-review="{{ json_encode(['スペース'=>$space->displayName]) }}"
             class="gw-danger-zone"
             method="POST"
             action="{{ route('google-workspace.chat.spaces.destroy', $space->id) }}"
-            data-confirm-message="スペースとメッセージを完全に削除しますか？"
+            data-delete-warning="スペースとメッセージを完全に削除しますか？"
         >
             @csrf
             @method('DELETE')

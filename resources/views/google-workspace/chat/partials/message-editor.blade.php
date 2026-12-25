@@ -6,10 +6,10 @@
         <textarea name="text" rows="3" required maxlength="40000">{{ $message->text }}</textarea>
         <button type="submit">本文を更新</button>
     </form>
-    <form
+    <form data-delete-review="{{ json_encode(['スペース'=>$space->displayName,'メッセージ'=>$message->text]) }}"
         method="POST"
         action="{{ route('google-workspace.chat.messages.destroy', [$space->id, $message->id]) }}"
-        data-confirm-message="このメッセージを削除しますか？"
+        data-delete-warning="このメッセージを削除しますか？"
     >
         @csrf
         @method('DELETE')

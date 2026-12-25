@@ -118,8 +118,11 @@ function registrationRows(form) {
 }
 
 function review(form, submitter, original) {
+    const deleting = form.hasAttribute('data-delete-review');
     const creating = form.hasAttribute('data-registration-review');
-    const readRows = () => creating ? registrationRows(form) : compare(form, original);
+    const readRows = () => deleting
+        ? Object.entries(JSON.parse(form.dataset.deleteReview)).map(([name, after]) => ({name, after}))
+        : creating ? registrationRows(form) : compare(form, original);
     const rows = readRows();
     const dialog = document.createElement('dialog');
     dialog.id = 'edit-confirm';
@@ -133,13 +136,20 @@ function review(form, submitter, original) {
     const changes = rows.filter(row => row.changed);
     const summary = dialog.querySelector('p');
     summary.textContent = changes.length ? changes.length + '項目が変わります。変更後の内容をご確認ください。' : '変更された項目はありません。';
-    if (creating) {
+    if (creating || deleting) {
         dialog.className = 'registration-review';
         dialog.querySelector('h2').textContent = '登録内容の確認';
         summary.textContent = '内容をご確認のうえ、「この内容で登録」を押してください。';
         dialog.querySelector('table').setAttribute('aria-label', '登録内容');
         dialog.querySelector('thead tr').deleteCell(1);
         dialog.querySelector('thead th:last-child').textContent = '登録内容';
+    }
+    if (deleting) {
+        dialog.classList.add('delete-review');
+        dialog.querySelector('h2').textContent = '削除対象の確認';
+        summary.textContent = form.dataset.deleteWarning || '以下の対象を削除しますか？';
+        dialog.querySelector('table').setAttribute('aria-label', '削除対象');
+        dialog.querySelector('thead th:last-child').textContent = '削除対象';
     }
     const body = dialog.querySelector('tbody');
     const bulk = form.querySelector('[name^="records["],[name^="evaluations["]');
@@ -150,7 +160,7 @@ function review(form, submitter, original) {
         th.scope = 'row';
         th.textContent = item.name;
         row.append(th);
-        if (!creating) row.insertCell().textContent = item.before || '未設定';
+        if (!creating && !deleting) row.insertCell().textContent = item.before || '未設定';
         row.insertCell().textContent = item.after || '未設定';
         if (item.changed) {
             row.className = 'changed';
@@ -159,11 +169,11 @@ function review(form, submitter, original) {
     }
     const [back, save] = dialog.querySelectorAll('button');
     back.onclick = () => dialog.close();
-    if (creating) {
-        back.textContent = '入力に戻る';
-        save.textContent = 'この内容で登録';
+    if (creating || deleting) {
+        back.textContent = deleting ? 'キャンセル' : '入力に戻る';
+        save.textContent = deleting ? '削除する' : 'この内容で登録';
     }
-    save.disabled = !creating && !changes.length;
+    save.disabled = !creating && !deleting && !changes.length;
     save.onclick = () => {
         save.disabled = true;
         dialog.close();
@@ -184,18 +194,19 @@ function review(form, submitter, original) {
 let loading = false;
 document.addEventListener('submit', async event => {
     const form = event.target;
+    const deleting = form.hasAttribute('data-delete-review');
     const creating = form.hasAttribute('data-registration-review');
     const editing = ['PUT','PATCH'].includes(form.elements?._method?.value) && !form.querySelector('#tt-edit');
-    if ((!creating && !editing) || approved.has(form)) return;
+    if ((!creating && !deleting && !editing) || approved.has(form)) return;
     event.preventDefault();
     event.stopImmediatePropagation();
     if (loading || document.getElementById('edit-confirm')) return;
     loading = true;
     try {
-        const original = creating ? form : await baseline(form);
+        const original = creating || deleting ? form : await baseline(form);
         if (form.isConnected) review(form,event.submitter,original);
     } catch {
-        window.alert(creating ? '登録内容を表示できません。入力内容を確認してください。' : '変更前の情報を確認できません。入力内容を控えてから画面を再読み込みしてください。');
+        window.alert(deleting ? '削除対象を確認できません。画面を再読み込みしてください。' : creating ? '登録内容を表示できません。入力内容を確認してください。' : '変更前の情報を確認できません。入力内容を控えてから画面を再読み込みしてください。');
     } finally {
         loading = false;
     }

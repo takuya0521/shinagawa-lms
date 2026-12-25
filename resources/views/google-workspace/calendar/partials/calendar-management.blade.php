@@ -28,11 +28,11 @@
             <button class="gw-button gw-button--primary" type="submit">更新</button>
         </form>
         @unless ($selectedCalendar->primary)
-            <form
+            <form data-delete-review="{{ json_encode(['カレンダー'=>$selectedCalendar->summary,'タイムゾーン'=>$selectedCalendar->timeZone]) }}"
                 class="gw-danger-zone"
                 method="POST"
                 action="{{ route('google-workspace.calendar.calendars.destroy', $selectedCalendar->id) }}"
-                data-confirm-message="このカレンダーを完全に削除しますか？"
+                data-delete-warning="このカレンダーを完全に削除しますか？"
             >
                 @csrf
                 @method('DELETE')
@@ -71,7 +71,8 @@
                     <strong>{{ $rule->scopeValue ?? $rule->scopeType }}</strong>
                     <small>{{ $rule->roleLabel() }}</small>
                     </span>
-                    <form
+                    <form data-delete-review="{{ json_encode(['カレンダー'=>$selectedCalendar->summary,'共有先'=>$rule->scopeValue ?? $rule->scopeType,'削除する権限'=>$rule->roleLabel()]) }}"
+                        data-delete-warning="この共有先のカレンダーへのアクセス権を削除しますか？"
                         method="POST"
                         action="{{
                             route('google-workspace.calendar.acl.destroy', [$selectedCalendar->id, $rule->id])
