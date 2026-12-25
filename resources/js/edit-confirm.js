@@ -8,8 +8,12 @@ const fieldNames = {
     text: 'メッセージ', starred: 'スター', all_day: '終日', create_meet: 'Meet を作成',
     is_important: '重要なお知らせ', send_updates: '通知', parent_id: '移動先',
 };
+function formHasAccountFields(form) {
+    return form.elements.namedItem('student_status') || form.elements.namedItem('teacher_status');
+}
 function fieldLabel(el) {
     if (el.ariaLabel) return el.ariaLabel;
+    if (el.name === 'status' && formHasAccountFields(el.form)) return 'アカウント利用状態';
     const label = el.labels?.[0]?.cloneNode(true);
     label?.querySelectorAll('select,textarea,input,button,svg').forEach(child => child.remove());
     return clean(label?.textContent).replace(/\s*[*＊]$/, '') || fieldNames[el.name] || el.placeholder || el.name;
@@ -82,7 +86,8 @@ async function baseline(form) {
     return match;
 }
 
-function review(form, submitter, rows) {
+function review(form, submitter, original) {
+    const rows = compare(form, original);
     const dialog = document.createElement('dialog');
     dialog.id = 'edit-confirm';
     dialog.setAttribute('aria-labelledby','edit-confirm-title');
@@ -117,6 +122,12 @@ function review(form, submitter, rows) {
     save.onclick = () => {
         save.disabled = true;
         dialog.close();
+        // Autofill or a background refresh can change values while the dialog is open.
+        if (JSON.stringify(rows) !== JSON.stringify(compare(form, original))) {
+            dialog.remove();
+            review(form, submitter, original);
+            return;
+        }
         approved.add(form);
         try { form.requestSubmit(submitter || undefined); } finally { approved.delete(form); }
     };
@@ -136,7 +147,7 @@ document.addEventListener('submit', async event => {
     loading = true;
     try {
         const original = await baseline(form);
-        if (form.isConnected) review(form,event.submitter,compare(form,original));
+        if (form.isConnected) review(form,event.submitter,original);
     } catch {
         window.alert('変更前の情報を確認できません。入力内容を控えてから画面を再読み込みしてください。');
     } finally {
