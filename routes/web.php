@@ -64,6 +64,9 @@ Route::get('/', function () {
 })->name('home');
 
 Route::middleware(['auth', 'active', 'auth.session'])->group(function (): void {
+    Route::post('/account/session/extend', static fn () => response()->noContent())
+        ->name('account.session.extend');
+
     Route::get('/dashboard', DashboardController::class)
         ->name('dashboard');
 

@@ -96,6 +96,7 @@ final class GoogleWorkspaceService
      * @throws RequestException GoogleのトークンAPIがエラーを返した場合
      * @throws GoogleWorkspaceConfigurationException 必須設定が不足している場合
      * @throws GoogleWorkspaceResponseException Googleの応答が必須契約を満たさない場合
+     * @throws GoogleWorkspaceReauthenticationRequiredException 継続利用に必要な更新用トークンがない場合
      */
     public function connect(
         User $user,
@@ -119,6 +120,12 @@ final class GoogleWorkspaceService
             $refreshToken = $user->googleDriveConnection?->refresh_token;
         }
 
+        if (! is_string($refreshToken) || $refreshToken === '') {
+            throw new GoogleWorkspaceReauthenticationRequiredException(
+                '継続利用に必要なGoogleの更新権限を取得できませんでした。Google連携を再承認してください。',
+            );
+        }
+
         $connection = GoogleDriveConnection::query()->updateOrCreate(
             ['user_id' => $user->id],
             [
@@ -134,6 +141,8 @@ final class GoogleWorkspaceService
 
         // 再連携前の権限・API結果を画面へ残さないため、保存成功後に全サービスを無効化する。
         $this->cache->invalidateAll($user);
+
+        $user->setRelation('googleDriveConnection', $connection);
 
         return $connection;
     }
@@ -247,18 +256,34 @@ final class GoogleWorkspaceService
      */
     private function refreshAccessToken(GoogleDriveConnection $connection): string
     {
-        if ($connection->refresh_token === null) {
+        if ($connection->refresh_token === null || $connection->refresh_token === '') {
             throw new GoogleWorkspaceReauthenticationRequiredException(
                 'Google Workspaceの再連携が必要です。',
             );
         }
 
-        $response = $this->oauthClient->refresh($connection->refresh_token);
+        try {
+            $response = $this->oauthClient->refresh($connection->refresh_token);
+        } catch (RequestException $exception) {
+            // 失効した更新権限と一時障害を区別し、通信失敗で保存済み連携を削除しない。
+            if ($exception->response->status() === 400
+                && $exception->response->json('error') === 'invalid_grant') {
+                throw new GoogleWorkspaceReauthenticationRequiredException(
+                    'Googleの連携権限が期限切れ、または取り消されています。Google連携を再承認してください。',
+                );
+            }
+
+            throw $exception;
+        }
+
         $accessToken = $this->oauthClient->stringValue($response, 'access_token');
         $expiresIn = $this->oauthClient->integerValue($response, 'expires_in');
+        $refreshToken = $response->json('refresh_token');
 
         $connection->forceFill([
             'access_token' => $accessToken,
+            // Googleが更新用トークンを返した場合は差し替え、省略時は従来値を保持する。
+            ...(is_string($refreshToken) && $refreshToken !== '' ? ['refresh_token' => $refreshToken] : []),
             'token_expires_at' => now()->addSeconds(
                 $this->effectiveTokenLifetime($expiresIn),
             ),

@@ -18,4 +18,5 @@
     <div class="flex between"><h2 id="panel-title"></h2><button class="btn" data-close aria-label="閉じる">×</button></div>
     <div id="panel-body"></div>
 </dialog>
+    @include('layouts._session-warning')
 </body></html>

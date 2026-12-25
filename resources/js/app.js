@@ -1,4 +1,5 @@
 import './timetable.js';
+import './session-warning.js';
 const shell = document.querySelector('[data-app-shell]');
 const sidebarNav = shell instanceof HTMLElement ? shell.querySelector('.portal-nav') : null;
 const sidebarOpenButton = document.querySelector('[data-sidebar-open]');

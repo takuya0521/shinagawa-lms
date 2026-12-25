@@ -26,7 +26,13 @@ return [
 
     'lifetime' => (int) env('SESSION_LIFETIME', 120),
 
-    'expire_on_close' => env('SESSION_EXPIRE_ON_CLOSE', false),
+    'expire_on_close' => env('SESSION_EXPIRE_ON_CLOSE', true),
+
+    'idle_minutes' => [
+        'admin' => (int) env('SESSION_IDLE_ADMIN', 30),
+        'teacher' => (int) env('SESSION_IDLE_TEACHER', 60),
+        'student' => (int) env('SESSION_IDLE_STUDENT', 60),
+    ],
 
     /*
     |--------------------------------------------------------------------------

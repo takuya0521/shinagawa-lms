@@ -56,6 +56,14 @@ return [
             'replace_placeholders' => true,
         ],
 
+        'security' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/security.log'),
+            'days' => max(1, (int) env('SECURITY_LOG_DAYS', 30)),
+            'locking' => true,
+            'permission' => 0640,
+        ],
+
         'daily' => [
             'driver' => 'daily',
             'path' => storage_path('logs/laravel.log'),

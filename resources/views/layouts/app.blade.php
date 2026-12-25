@@ -57,5 +57,6 @@
         <nav aria-label="検索結果"></nav>
         <p role="status" hidden>該当するメニューはありません。</p>
     </dialog>
+    @include('layouts._session-warning')
 </body>
 </html>

@@ -406,6 +406,8 @@ foreach (collectFiles($viewRoot, '.blade.php') as $viewPath) {
 $tokenPath = realpath($cssRoot.'/core/tokens.css');
 
 foreach (collectFiles($cssRoot, '.css') as $cssPath) {
+    // WindowsでもViteの入口とimport先と同じ絶対パスをグラフのキーにする。
+    $cssPath = realpath($cssPath) ?: $cssPath;
     $contents = file_get_contents($cssPath);
 
     if ($contents === false) {

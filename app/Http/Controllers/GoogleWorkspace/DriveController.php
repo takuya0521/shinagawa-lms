@@ -5,6 +5,7 @@ namespace App\Http\Controllers\GoogleWorkspace;
 use App\Data\GoogleDrivePage;
 use App\Exceptions\GoogleDrive\GoogleDriveException;
 use App\Exceptions\GoogleWorkspace\GoogleWorkspaceException;
+use App\Exceptions\GoogleWorkspace\GoogleWorkspaceReauthenticationRequiredException;
 use App\Http\Requests\GoogleWorkspace\DriveIndexRequest;
 use App\Services\GoogleDrive\GoogleDriveDetailService;
 use App\Services\GoogleDrive\GoogleDriveOverviewService;
@@ -88,7 +89,8 @@ final class DriveController extends GoogleWorkspaceController
             $page = $overview->page;
             $sharedDrives = $overview->sharedDrives;
         } catch (ConnectionException|RequestException|GoogleDriveException|GoogleWorkspaceException $exception) {
-            if ($request->boolean('swr_refresh')) {
+            if ($request->boolean('swr_refresh')
+                || $exception instanceof GoogleWorkspaceReauthenticationRequiredException) {
                 return $this->asyncOperationFailure(
                     $exception,
                     $user,

@@ -6,6 +6,7 @@ use App\Enums\UserStatus;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Responses\LoginResponse;
 use App\Models\User;
+use App\Services\Security\Audit;
 use App\Support\Auth\LoginCredentialRules;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -71,6 +72,7 @@ class FortifyServiceProvider extends ServiceProvider
             }
 
             if ($user->status !== UserStatus::Active) {
+                Audit::record('login_suspended', $user->id);
                 throw ValidationException::withMessages([
                     Fortify::username() => 'このアカウントは現在利用できません',
                 ]);

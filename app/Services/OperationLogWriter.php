@@ -60,9 +60,30 @@ final class OperationLogWriter
             'target_table' => $targetTable,
             'target_id' => $targetId,
             'detail' => [
-                ...$detail,
+                ...$this->redact($detail),
                 'ip_address' => $ipAddress,
             ],
         ]);
+    }
+
+    /**
+     * 入れ子になった認証情報の値を保存対象から除く。
+     *
+     * @param  array<array-key, mixed>  $detail  操作詳細
+     * @return array<array-key, mixed> 記録可能な操作詳細
+     */
+    private function redact(array $detail): array
+    {
+        foreach ($detail as $key => $value) {
+            $field = strtolower(str_replace(['-', '_'], '', (string) $key));
+            $sensitive = '/(password|passwordconfirmation|token|secret|authorization|cookie|apikey|recoverycodes)$/';
+            if (preg_match($sensitive, $field)) {
+                $detail[$key] = '[REDACTED]';
+            } elseif (is_array($value)) {
+                $detail[$key] = $this->redact($value);
+            }
+        }
+
+        return $detail;
     }
 }

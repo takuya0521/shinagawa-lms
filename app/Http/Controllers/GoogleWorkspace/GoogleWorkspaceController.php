@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\GoogleWorkspace;
 
+use App\Exceptions\GoogleWorkspace\GoogleWorkspaceReauthenticationRequiredException;
 use App\Http\Controllers\Controller;
 use App\Models\GoogleDriveConnection;
 use App\Models\User;
@@ -83,7 +84,10 @@ abstract class GoogleWorkspaceController extends Controller
             $operation,
         );
 
-        return back()->withInput()->with('error', $message);
+        return back()->withInput()->with('error',
+            $exception instanceof GoogleWorkspaceReauthenticationRequiredException
+                ? $exception->getMessage() : $message,
+        );
     }
 
     /**
@@ -109,7 +113,11 @@ abstract class GoogleWorkspaceController extends Controller
         );
 
         return response()
-            ->view('google-workspace._async-error', ['message' => $message])
+            ->view('google-workspace._async-error', [
+                'message' => $exception instanceof GoogleWorkspaceReauthenticationRequiredException
+                    ? $exception->getMessage() : $message,
+                'requiresReauthentication' => $exception instanceof GoogleWorkspaceReauthenticationRequiredException,
+            ])
             ->header('X-Google-Workspace-Async-Error', '1')
             ->header('Cache-Control', 'private, no-store');
     }

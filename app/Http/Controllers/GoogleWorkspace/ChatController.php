@@ -4,6 +4,7 @@ namespace App\Http\Controllers\GoogleWorkspace;
 
 use App\Exceptions\GoogleChat\GoogleChatException;
 use App\Exceptions\GoogleWorkspace\GoogleWorkspaceException;
+use App\Exceptions\GoogleWorkspace\GoogleWorkspaceReauthenticationRequiredException;
 use App\Services\GoogleChat\GoogleChatConversationService;
 use App\Services\GoogleChat\GoogleChatReactionService;
 use App\Services\GoogleChat\Support\GoogleChatConfiguration;
@@ -70,7 +71,8 @@ final class ChatController extends GoogleWorkspaceController
         try {
             $spaces = $conversationService->spaces($user);
         } catch (ConnectionException|RequestException|GoogleChatException|GoogleWorkspaceException $exception) {
-            if ($request->boolean('swr_refresh')) {
+            if ($request->boolean('swr_refresh')
+                || $exception instanceof GoogleWorkspaceReauthenticationRequiredException) {
                 return $this->asyncOperationFailure(
                     $exception,
                     $user,

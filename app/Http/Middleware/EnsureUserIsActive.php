@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\User;
+use App\Services\Security\Audit;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -34,6 +35,27 @@ final class EnsureUserIsActive
                     'email' => 'このアカウントは現在利用できません。',
                 ]);
         }
+
+        // 保管期間より短い権限別の無操作時間を、画面描画と更新の両方で判定する。
+        $now = now()->getTimestamp();
+        $session = $request->session();
+        $limit = max(1, min(
+            (int) config('session.lifetime'),
+            (int) config('session.idle_minutes.'.$user->role->value, 60),
+        )) * 60;
+        if ($now - (int) $session->get('lms_last_request', $now) >= $limit) {
+            Audit::record('session_expired', $user->id);
+            Auth::logout();
+            $session->invalidate();
+            $session->regenerateToken();
+
+            return $request->expectsJson()
+                ? response()->json(['message' => '再ログインしてください。'], 401)
+                : redirect()->route('login')->withErrors(['email' => '操作時間を過ぎました。再ログインしてください。']);
+        }
+
+        $session->put('lms_last_request', $now);
+        $request->attributes->set('lms_idle_seconds', $limit);
 
         return $next($request);
     }

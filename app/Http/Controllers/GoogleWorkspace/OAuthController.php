@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\GoogleWorkspace;
 
 use App\Exceptions\GoogleWorkspace\GoogleWorkspaceException;
+use App\Exceptions\GoogleWorkspace\GoogleWorkspaceReauthenticationRequiredException;
 use App\Services\GoogleWorkspace\GoogleWorkspaceService;
+use App\Services\Security\Audit;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\RedirectResponse;
@@ -80,17 +82,21 @@ final class OAuthController extends GoogleWorkspaceController
                 route('student.google-drive.callback'),
             );
         } catch (ConnectionException|RequestException|GoogleWorkspaceException $exception) {
+            Audit::record('google_connect_failed', $user->id);
             Log::warning('Google Workspace OAuth連携に失敗しました。', [
                 'exception_class' => $exception::class,
-                'exception_message' => $exception->getMessage(),
                 'operation' => 'google_workspace_oauth_callback',
                 'user_id' => $user->id,
             ]);
 
             return redirect()
                 ->route('google-workspace.drive.index')
-                ->with('error', 'Google Workspaceとの連携に失敗しました。設定を確認して、もう一度お試しください。');
+                ->with('error', $exception instanceof GoogleWorkspaceReauthenticationRequiredException
+                    ? $exception->getMessage()
+                    : 'Google Workspaceとの連携に失敗しました。設定を確認して、もう一度お試しください。');
         }
+
+        Audit::record('google_connected', $user->id);
 
         return redirect()
             ->route('google-workspace.drive.index')
@@ -106,7 +112,9 @@ final class OAuthController extends GoogleWorkspaceController
      */
     public function disconnect(Request $request, GoogleWorkspaceService $service): RedirectResponse
     {
-        $service->disconnect($this->resolveUser($request));
+        $user = $this->resolveUser($request);
+        $service->disconnect($user);
+        Audit::record('google_disconnected', $user->id);
 
         return redirect()
             ->route('google-workspace.drive.index')

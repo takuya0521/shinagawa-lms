@@ -4,6 +4,7 @@ namespace App\Http\Controllers\GoogleWorkspace;
 
 use App\Exceptions\GoogleCalendar\GoogleCalendarException;
 use App\Exceptions\GoogleWorkspace\GoogleWorkspaceException;
+use App\Exceptions\GoogleWorkspace\GoogleWorkspaceReauthenticationRequiredException;
 use App\Http\Requests\GoogleWorkspace\CalendarIndexRequest;
 use App\Http\Requests\GoogleWorkspace\CalendarRequest;
 use App\Services\GoogleCalendar\GoogleCalendarAclService;
@@ -125,7 +126,8 @@ final class CalendarController extends GoogleWorkspaceController
                 );
             }
         } catch (ConnectionException|RequestException|GoogleCalendarException|GoogleWorkspaceException $exception) {
-            if ($request->boolean('swr_refresh')) {
+            if ($request->boolean('swr_refresh')
+                || $exception instanceof GoogleWorkspaceReauthenticationRequiredException) {
                 return $this->asyncOperationFailure(
                     $exception,
                     $user,

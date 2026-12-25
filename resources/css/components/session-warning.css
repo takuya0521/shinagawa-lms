@@ -1,0 +1,24 @@
+#lms-idle:not([hidden]) {
+    position: fixed;
+    inset: 1rem 1rem auto auto;
+    z-index: 10000;
+    max-width: min(26rem, calc(100vw - 2rem));
+    padding: 1rem;
+    border: 1px solid var(--lms-primary-dark, var(--rose));
+    border-radius: 12px;
+    background: var(--lms-surface, Canvas);
+    color: var(--lms-text, CanvasText);
+    box-shadow: 0 6px 24px color-mix(in srgb, currentColor 15%, transparent);
+    font: 600 14px/1.6 sans-serif;
+}
+#lms-idle button:not([hidden]), #lms-idle a:not([hidden]) {
+    display: block;
+    margin-top: .6rem;
+    padding: .5rem 1rem;
+    color: var(--lms-on-primary, HighlightText);
+    background: var(--lms-primary-dark-hover, Highlight);
+    border: 0;
+    border-radius: 8px;
+    cursor: pointer;
+}
+#lms-idle [hidden] { display: none; }
