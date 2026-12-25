@@ -1,33 +1,33 @@
 :is(#tt-confirm,#edit-confirm) {
-    margin:auto;width:min(690px,94vw);max-width:94vw;max-height:90dvh;
+    margin:auto;width:min(960px,94vw);max-width:94vw;max-height:94dvh;
     background:var(--lms-surface);color:var(--ink);border:1px solid var(--line);
     padding:0;border-radius:18px;box-shadow:0 20px 70px #20102733;
 }
 :is(#tt-confirm,#edit-confirm)[open] {display:flex;flex-direction:column}
 :is(#tt-confirm,#edit-confirm)::backdrop {background:#211b3266}
 :is(#tt-confirm,#edit-confirm) header {padding:22px 24px 16px}
-:is(#tt-confirm,#edit-confirm) h2 {font-size:20px;font-weight:700}
-:is(#tt-confirm,#edit-confirm) p {margin-top:5px;font-size:13px;color:var(--muted)}
+:is(#tt-confirm,#edit-confirm) h2 {font-size:clamp(21px,2vw,26px);font-weight:700}
+:is(#tt-confirm,#edit-confirm) p {margin-top:5px;font-size:16px;color:var(--ink)}
 :is(#tt-confirm,#edit-confirm) .tt-scroll {overflow:auto;margin:0 22px;overscroll-behavior:contain}
-:is(#tt-confirm,#edit-confirm) table {table-layout:fixed;border-collapse:collapse;width:100%;font-size:14px}
-:is(#tt-confirm,#edit-confirm) :is(th,td) {padding:10px;text-align:left;vertical-align:middle;white-space:normal;overflow-wrap:anywhere;border-bottom:1px solid var(--line)}
+:is(#tt-confirm,#edit-confirm) table {table-layout:fixed;border-collapse:collapse;width:100%;font-size:18px;font-variant-numeric:tabular-nums;line-height:1.55}
+:is(#tt-confirm,#edit-confirm) :is(th,td) {padding:12px 16px;text-align:left;vertical-align:middle;white-space:normal;overflow-wrap:anywhere;border-bottom:1px solid var(--line)}
 :is(#tt-confirm,#edit-confirm) thead th {position:sticky;top:0;background:var(--lms-surface)}
-:is(#tt-confirm,#edit-confirm) th:first-child {width:21%;font-size:13px}
+:is(#tt-confirm,#edit-confirm) th:first-child {width:22%;font-size:17px}
 :is(#tt-confirm,#edit-confirm) thead th:nth-child(2) {background:var(--ice)}
 :is(#tt-confirm,#edit-confirm) thead th:last-child,:is(#tt-confirm,#edit-confirm) .changed td:last-child {background:var(--soft);color:var(--rose);font-weight:700}
-:is(#tt-confirm,#edit-confirm) .changed span {display:block;width:fit-content;color:var(--rose);font-size:11px}
+:is(#tt-confirm,#edit-confirm) .changed span {display:inline-block;margin-inline-start:8px;color:var(--rose);font-size:14px}
 :is(#tt-confirm,#edit-confirm) footer {display:flex;justify-content:flex-end;gap:10px;padding:18px 22px}
 @media(max-width:550px) {
     :is(#tt-confirm,#edit-confirm) header,:is(#tt-confirm,#edit-confirm) footer {padding:14px}
     :is(#tt-confirm,#edit-confirm) .tt-scroll {margin:0 10px}
-    :is(#tt-confirm,#edit-confirm) :is(th,td) {padding:8px 5px;font-size:13px}
+    :is(#tt-confirm,#edit-confirm) :is(th,td) {padding:8px 5px;font-size:15px}
     :is(#tt-confirm,#edit-confirm) footer button {flex:1}
 }
 
 #edit-confirm {box-sizing:border-box;background:var(--lms-surface,#fff);color:var(--ink,#24233b);line-height:1.55}
 #edit-confirm header,#edit-confirm footer {position:static;display:block;height:auto;background:inherit;text-align:left;border:0;box-shadow:none;margin:0}
 #edit-confirm footer {display:flex;flex-wrap:wrap}
-#edit-confirm button {font:inherit;font-weight:600;font-size:14px;border:1px solid var(--line);padding:10px 14px;border-radius:10px;cursor:pointer;background:transparent;color:inherit}
+#edit-confirm button {font:inherit;font-weight:600;font-size:17px;border:1px solid var(--line);padding:10px 14px;border-radius:10px;cursor:pointer;background:transparent;color:inherit}
 #edit-confirm button:last-child {background:#b6357d;color:white}
 #edit-confirm button:disabled {opacity:.45;cursor:default}
 #edit-confirm button:hover:not(:disabled) {border-color:#ef78bc;box-shadow:0 3px 12px #b6357d20}
@@ -43,3 +43,17 @@
 #edit-confirm:not([open]) {display:none}
 
 .dashboard-dark #edit-confirm {--lms-surface:#292632;--ink:#faf1f6;--ice:#243d53;--soft:#532e48;--muted:#dacbdb}
+
+:is(#tt-confirm,#edit-confirm) footer button {font-size:17px;min-height:50px;padding:11px 22px}
+:is(#tt-confirm,#edit-confirm) :is(header,footer) {flex-shrink:0}
+:is(#tt-confirm,#edit-confirm) thead th {z-index:1}
+@media(max-height:800px) {
+    :is(#tt-confirm,#edit-confirm) :is(th,td) {padding-block:8px}
+}
+@media(max-width:650px) {
+    :is(#tt-confirm,#edit-confirm) th:first-child {width:25%;font-size:15px}
+    :is(#tt-confirm,#edit-confirm) :is(th,td) {padding-inline:5px}
+    :is(#tt-confirm,#edit-confirm) .changed span {display:block;margin:0}
+    :is(#tt-confirm,#edit-confirm) footer button {font-size:15px;padding:8px 4px}
+    :is(#tt-confirm,#edit-confirm) p {font-size:15px}
+}
